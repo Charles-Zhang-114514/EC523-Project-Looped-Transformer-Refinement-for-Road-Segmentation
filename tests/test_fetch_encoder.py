@@ -74,10 +74,12 @@ class FetchEncoderTests(unittest.TestCase):
             self.assertFalse(fetch.fetch_encoder(self.dest, from_url=(self.root/'missing.zip').as_uri()))
         self.assertEqual(before, {name: (self.dest/name).stat().st_mtime_ns for name in fetch.FILES})
 
-    def test_prediction_verification_cache_and_modified_file(self):
+    def test_prediction_rehashes_verified_and_modified_files(self):
         fetch.fetch_encoder(self.dest, from_dir=self.source)
-        with patch.object(fetch, 'digest', side_effect=AssertionError('must reuse verified cache')):
+        with patch.object(fetch, 'digest', wraps=fetch.digest) as hashed:
             self.assertEqual(fetch.verify_encoder(self.dest), self.hashes)
+        self.assertEqual([call.args[0] for call in hashed.call_args_list],
+                         [self.dest/name for name in fetch.EXPECTED_SHA256])
         weight = self.dest/'model.safetensors'
         old = weight.stat()
         weight.write_bytes(b'X'*old.st_size)
@@ -86,6 +88,19 @@ class FetchEncoderTests(unittest.TestCase):
             fetch.verify_encoder(self.dest)
         with self.assertRaisesRegex(ValueError, 'fetch_encoder.py'):
             fetch.verify_encoder(self.root/'missing')
+
+    def test_corrupt_encoder_is_rehashed_even_when_all_file_stamps_match(self):
+        fetch.fetch_encoder(self.dest, from_dir=self.source)
+        stamps = fetch._stamp(self.dest)
+        weight = self.dest/'model.safetensors'
+        weight.write_bytes(b'X'*weight.stat().st_size)
+        # Model a timestamp collision without relying on filesystem resolution.
+        # The saved verification manifest still matches these file stamps.
+        with patch.object(fetch, '_stamp', return_value=stamps):
+            with patch.object(fetch, 'digest', wraps=fetch.digest) as hashed:
+                with self.assertRaisesRegex(ValueError, 'SHA-256 mismatch.*fetch_encoder.py'):
+                    fetch.verify_encoder(self.dest)
+                self.assertIn(weight, [call.args[0] for call in hashed.call_args_list])
 
     def test_hf_calls_use_pinned_revision_without_network(self):
         def local_download(**kwargs):
@@ -142,7 +157,7 @@ class FetchEncoderTests(unittest.TestCase):
             self.assertEqual(set(zipped.namelist()), set(fetch.FILES))
         self.assertLess(small.stat().st_size, 95*1024**2)
 
-    def test_readme_replacement_is_literal_optional_and_source_unchanged(self):
+    def test_readme_replacement_is_silent_literal_and_source_unchanged(self):
         source = self.root/'README.md'
         original = '<SCC_ENCODER_DIR>\n<ENCODER_ZIP_URL>\n<SCC_ENCODER_DIR>\n'
         source.write_text(original)
@@ -155,8 +170,7 @@ class FetchEncoderTests(unittest.TestCase):
                 self.assertEqual(rendered, '\n'.join((directory or '<SCC_ENCODER_DIR>',
                                                      url or '<ENCODER_ZIP_URL>',
                                                      directory or '<SCC_ENCODER_DIR>', '')))
-                self.assertEqual('--scc-encoder-dir not provided' in output.getvalue(), directory is None)
-                self.assertEqual('--encoder-url not provided' in output.getvalue(), url is None)
+                self.assertEqual(output.getvalue(), '')
                 self.assertEqual(source.read_text(), original)
 
 
