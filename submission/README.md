@@ -1,5 +1,44 @@
 # Quick start
 
+## Selected draft-TTA packages
+
+The package banner identifies the supplied weights and their training data.
+The main package is TVS seed 1, trained on Train + Val-sel and fixed to epoch 2.
+The control package is CD seed 0, trained on Train only, selected epoch 1.
+Both use the frozen A1-i seed 0 conv_up head and the unchanged shared refiner.
+Training D4 augmentation and draft corruption are not applied at inference.
+Neither refiner has a detail head or a delta bound.
+
+The safetensors metadata controls draft_tta: d4 enables eight D4 encoder/head
+views; none (also the default for older metadata) preserves the original path.
+Directions are four rotations followed by an optional width flip. Original-view
+logits are reused, views 1..7 are inversely aligned and sequentially accumulated
+in float32, then divided by 8. The average is over logits, not probabilities.
+Only the original-view feature map is passed to the refiner. The model never
+receives K or a final-step signal; one core call produces each refinement step.
+
+For d4 packages, phase1 caches both the original float32 feature map (16MiB)
+and float32 TTA draft logits (4MiB). Actual storage is 20 MiB/image plus two NPY
+headers, about 16.31 GiB for 835 images. Phase2 loads these tensors after releasing
+the encoder. The legacy none path still caches only 16 MiB/image. Single-pass
+supports the same TTA and keeps encoder/refiner together without a disk cache.
+
+Planning estimates on single 48 GB L40S GPU: eight encoder forwards at 0.04 s each
+cost 0.32 s/image, and refinement costs approximately 0.012 s/step/image. For 835
+images at K4, this gives 267.2 s encoding and 40.1 s refinement before model load,
+output and cache I/O; allow roughly 6-10 minutes per invocation. Running separate
+K1/K2/K4 outputs repeats encoding, so allow approximately 15-30 minutes total.
+These are estimates; the older resource tables below are historical none-mode
+measurements. A full clean/stress engineering acceptance reserves two hours
+and 64 GiB scratch, including prefix traces and fresh repository comparisons.
+
+Use the encoder acquisition options and the out_k1/out_k2/out_k4 commands below.
+The small package contains no encoder weights. The repository README retains
+<SCC_ENCODER_DIR> and <ENCODER_ZIP_URL> placeholders. A distributed package may
+fill the encoder ZIP URL; use your local SCC source directory with --from-dir.
+No installation or download is performed by inference itself.
+
+
 Unzip the small Gradescope package into an empty folder, prepare Python 3.12,
 acquire the encoder using exactly one of the three options below, then run
 inference. Dependencies and remote encoder sources need network access during
@@ -324,7 +363,7 @@ The selected refiner was trained at git commit
 PYTHONPATH="$PWD/src" python scripts/train_refiner.py \
   --head-type conv_upsample --epochs 10 --batch-size 4 --lr 3e-4 \
   --k-train 4 --seed 0 --device cuda --select-every 1 --select-per-domain 100 \
-  --selection-ks 1:0.25,2:0.25,4:0.5 --val-split configs/val_split_seed0.json \
+  --selection-ks 1:0.25,2:0.25,4:0.5 --val-split configs/val_split_seed 0.json \
   --eval-extra --eval-k 1,2,4,6,8 \
   --out-dir results/exp/e0_v2_s0 --ckpt-dir runs/exp/e0_v2_s0
 ```

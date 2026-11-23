@@ -36,12 +36,45 @@ def probe_from_metadata(metadata):
     raise ValueError(f'Unsupported frozen draft head: {head_type}')
 
 
+
+def d4_transform(array, code, inverse=False):
+    """Research order: rotate then flip; inverse flip then inverse rotation."""
+    if code not in range(8):
+        raise ValueError("D4 code must be in 0..7")
+    if inverse:
+        if code >= 4:
+            array = array.flip((-1,))
+        return array.rot90(-(code % 4), (-2, -1))
+    rotated = array.rot90(code % 4, (-2, -1))
+    return rotated.flip((-1,)) if code >= 4 else rotated
+
+
+@torch.no_grad()
+def draft_features(encoder, probe, images, draft_tta="none"):
+    """Eight encoder calls for d4; retain only original-view refiner features."""
+    if draft_tta not in ("none", "d4"):
+        raise ValueError("draft_tta must be none or d4")
+    features = encoder(images)
+    logits = probe(features).float()
+    if draft_tta == "d4":
+        logits = logits.clone()
+        for code in range(1, 8):
+            view = d4_transform(images, code).contiguous()
+            answer = probe(encoder(view)).float()
+            logits.add_(d4_transform(answer, code, inverse=True))
+        logits.div_(8)
+    return features, logits
+
+
 def load_probe(checkpoint):
     """Tensor-only head load including BN buffers; no pickle at inference."""
     with safe_open(str(checkpoint), framework='pt', device='cpu') as reader:
         metadata = reader.metadata() or {}
     probe = probe_from_metadata(metadata)
     probe.load_state_dict(load_file(str(checkpoint), device='cpu'), strict=True)
+    probe.draft_tta = metadata.get('draft_tta', 'none')
+    if probe.draft_tta not in ('none', 'd4'):
+        raise ValueError('Unsupported draft_tta metadata')
     return probe.requires_grad_(False).eval()
 
 
@@ -51,6 +84,7 @@ class FrozenBaseline(nn.Module):
     def __init__(self, encoder, probe):
         super().__init__()
         self.encoder, self.probe = encoder, probe
+        self.draft_tta = getattr(probe, "draft_tta", "none")
         self.requires_grad_(False)
         self.eval()
 
@@ -63,8 +97,7 @@ class FrozenBaseline(nn.Module):
         if images.shape[1:] != (3, 1024, 1024):
             raise ValueError('The submitted model requires full 1024x1024 RGB images; no resizing is applied')
         with torch.no_grad():
-            features = self.encoder(images)
-            initial_logits = self.probe(features).float()
+            features, initial_logits = draft_features(self.encoder, self.probe, images, self.draft_tta)
         if features.shape[1:] != (1024, 64, 64) or initial_logits.shape != (images.shape[0], 1, 1024, 1024):
             raise ValueError('Frozen baseline output shape violates the feature/logit contract')
         return features, initial_logits

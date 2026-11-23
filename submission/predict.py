@@ -170,6 +170,22 @@ def create_cache(parent, output, count):
     return Path(tempfile.mkdtemp(prefix='looproad-features-', dir=parent)), required
 
 
+
+def save_cached_draft(path, logits):
+    """Store original float32 logits, never probabilities or float16 values."""
+    array = logits.detach().cpu().numpy()
+    if array.dtype != np.float32 or array.ndim != 4 or array.shape[:2] != (1, 1) or not np.isfinite(array).all():
+        raise ValueError("TTA draft cache requires finite float32 [1,1,H,W] logits")
+    np.save(path, array, allow_pickle=False)
+
+
+def load_cached_draft(path, device, shape):
+    array = np.load(path, allow_pickle=False)
+    if array.dtype != np.float32 or array.shape != tuple(shape) or not np.isfinite(array).all():
+        raise ValueError("Invalid float32 TTA draft cache")
+    return torch.from_numpy(array).to(device)
+
+
 def release_encoder(baseline, device):
     """Detach the encoder before allocating any refiner weights on the GPU."""
     synchronize(device)
@@ -248,6 +264,13 @@ def main(argv=None):
         baseline = load_baseline(args.baseline, args.encoder_dir, device)
         synchronize(device)
         channels = baseline.feature_channels
+        draft_tta = getattr(baseline, 'draft_tta', 'none')
+        if draft_tta not in ('none', 'd4'):
+            raise ValueError('Unknown draft TTA metadata')
+        if draft_tta == 'd4' and not args.single_pass:
+            required += len(files) * (1024 * 1024 * 4 + 256)
+            if shutil.disk_usage(cache).free < required:
+                raise OSError('TTA requires approximately20 MiB/image plus cache margin')
         phases['encoding']['seconds'] += time.perf_counter() - start
         indexed = []
         if not args.single_pass:
@@ -258,7 +281,10 @@ def main(argv=None):
                 synchronize(device)
                 forward_start = time.perf_counter()
                 with torch.no_grad():
-                    features = baseline.encoder(images)
+                    if draft_tta == 'd4':
+                        features, initial = baseline(images)
+                    else:
+                        features = baseline.encoder(images)
                 synchronize(device)
                 seconds = time.perf_counter() - forward_start
                 if features.dtype != torch.float32 or features.shape != (1, channels, 64, 64) or not torch.isfinite(features).all():
@@ -266,6 +292,11 @@ def main(argv=None):
                 destination = cache/f'{index:08d}.npy'
                 np.save(destination, features.detach().cpu().numpy(), allow_pickle=False)
                 cache_bytes += destination.stat().st_size
+                if draft_tta == 'd4':
+                    draft_path = destination.with_name(destination.stem+'_draft.npy')
+                    save_cached_draft(draft_path, initial)
+                    cache_bytes += draft_path.stat().st_size
+                    del initial
                 indexed.append((path, image_id, destination, seconds))
                 del features, images
                 phases['encoding']['seconds'] += time.perf_counter() - start
@@ -309,7 +340,11 @@ def main(argv=None):
                 synchronize(device)
                 forward_start = time.perf_counter()
                 with torch.no_grad():
-                    original = probe(features).float()
+                    if draft_tta == 'd4':
+                        original = load_cached_draft(feature_path.with_name(feature_path.stem+'_draft.npy'),
+                                                     device, (1,1,*shapes[image_id]))
+                    else:
+                        original = probe(features).float()
             else:
                 forward_start = time.perf_counter()
             validate_logits(original, (1, 1, *shapes[image_id]))
@@ -347,6 +382,9 @@ def main(argv=None):
                   mode='single-pass' if args.single_pass else 'two-phase', phases=phases,
                   encoder_release=release, cache_bytes=cache_bytes, cache_required_bytes=required,
                   cache_kept=bool(cache is not None and args.keep_cache), cache_removed=bool(cache is not None and not args.keep_cache))
+    if draft_tta == 'd4':
+        report['draft_tta'] = draft_tta
+        report['cache_contents'] = 'original float32 features and D4-mean float32 draft logits'
     (args.output/'run.json').write_text(json.dumps(report, indent=2, allow_nan=False)+'\n', encoding='utf-8')
     return report
 

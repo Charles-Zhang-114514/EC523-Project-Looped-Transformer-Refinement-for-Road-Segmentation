@@ -29,7 +29,7 @@ def digest(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
-def payload_files(encoder_dir, *, no_encoder=False, encoder_only=False, weight_sources=None, conv_draft=False):
+def payload_files(encoder_dir, *, no_encoder=False, encoder_only=False, weight_sources=None, conv_draft=False, inference_only=False):
     """Select sources explicitly; never recursively copy a working directory."""
     if no_encoder and encoder_only:
         raise ValueError('--no-encoder and --encoder-only are mutually exclusive')
@@ -46,6 +46,14 @@ def payload_files(encoder_dir, *, no_encoder=False, encoder_only=False, weight_s
             if '__pycache__' not in path.parts:
                 # Preserve the 23-file Midway payload: training-only additions
                 # are not inference dependencies. A1-i adds exactly one module.
+                if inference_only and path.relative_to(ROOT).as_posix() not in {
+                        'submission/__init__.py','submission/baseline.py','submission/model.py','submission/predict.py','submission/fetch_encoder.py',
+                        'src/looproad/__init__.py','src/looproad/data/__init__.py','src/looproad/data/road_dataset.py',
+                        'src/looproad/encoders/__init__.py','src/looproad/encoders/huggingface.py','src/looproad/encoders/resnet.py',
+                        'src/looproad/eval/__init__.py','src/looproad/eval/structured_errors.py',
+                        'src/looproad/models/__init__.py','src/looproad/models/linear_probe.py','src/looproad/models/refiner.py',
+                        'src/looproad/models/draft_head.py','src/looproad/models/detail_features.py','src/looproad/train/__init__.py'}:
+                    continue
                 if path.name in ('augmentation.py', 'refiner_losses.py'):
                     continue
                 if path.name == 'draft_head.py' and not conv_draft:
@@ -106,7 +114,8 @@ def _package(out, encoder_dir, *, no_encoder=False, encoder_only=False,
     if out.exists() or archive.exists():
         raise FileExistsError('Choose a new package output directory and ZIP filename')
     files, licenses = payload_files(encoder_dir, no_encoder=no_encoder, encoder_only=encoder_only,
-                                   weight_sources=weight_sources, conv_draft=bool(variant and variant['head'] == 'conv_up'))
+                                   weight_sources=weight_sources, conv_draft=bool(variant and variant['head'] == 'conv_up'),
+                                   inference_only=bool(variant and variant.get('draft_tta')=='d4'))
     readme_path = Path('submission/README.md')
     readme = (render_readme(files[readme_path], scc_encoder_dir=scc_encoder_dir, encoder_url=encoder_url)
               if readme_path in files else None)
@@ -121,6 +130,12 @@ def _package(out, encoder_dir, *, no_encoder=False, encoder_only=False,
                   "this identity describes the supplied safetensors.\n\n"
                   "out_k1/road_masks/, out_k2/road_masks/ and out_k4/road_masks/ "
                   "contain masks after exactly 1, 2 and 4 refinement rounds.\n")
+        if variant.get('draft_tta') == 'd4':
+            banner += (f"\nDraft TTA: **d4** (eight aligned float32 logits averaged). "
+                       f"Refiner training data: **{variant['training_data']}**; "
+                       f"epoch protocol: **{variant['epoch_protocol']}**. "
+                       "D4 augmentation and draft corruption are training-only; "
+                       "the inference refiner has no detail head and no delta bound.\n")
         readme = text.replace('# Quick start\n', '# Quick start\n' + banner, 1).encode('utf-8')
     out.parent.mkdir(parents=True, exist_ok=True)
     size = sum(source.stat().st_size for source in files.values())
@@ -163,10 +178,14 @@ def _package(out, encoder_dir, *, no_encoder=False, encoder_only=False,
 
 
 def package(out, encoder_dir, *, no_encoder=False, encoder_only=False,
-            scc_encoder_dir=None, encoder_url=None, probe_checkpoint=None, refiner_checkpoint=None):
+            scc_encoder_dir=None, encoder_url=None, probe_checkpoint=None, refiner_checkpoint=None, draft_tta="none"):
     """Default uses untouched Midway exports; opt-in checkpoints export privately."""
     options = dict(no_encoder=no_encoder, encoder_only=encoder_only,
                    scc_encoder_dir=scc_encoder_dir, encoder_url=encoder_url)
+    if draft_tta not in ('none','d4'):
+        raise ValueError('Unsupported draft TTA')
+    if draft_tta != 'none' and (probe_checkpoint is None or refiner_checkpoint is None):
+        raise ValueError('TTA packaging requires explicit draft/refiner checkpoints')
     if probe_checkpoint is None and refiner_checkpoint is None:
         return _package(out, encoder_dir, **options)
     if encoder_only:
@@ -183,7 +202,7 @@ def package(out, encoder_dir, *, no_encoder=False, encoder_only=False,
     probe_checkpoint = probe_checkpoint or ROOT/'runs/linear_probe/checkpoints/dinov3_vitl16_web_bn_posw4.pt'
     refiner_checkpoint = refiner_checkpoint or ROOT/'runs/exp/e0_v2_s0/best.pt'
     with tempfile.TemporaryDirectory(prefix='submission-export-', dir=destination.parent) as directory:
-        export_weights(refiner_checkpoint, probe_checkpoint, directory)
+        export_weights(refiner_checkpoint, probe_checkpoint, directory, **({"draft_tta":draft_tta} if draft_tta!="none" else {}))
         weights = {name: Path(directory)/name for name in ('model.safetensors', 'baseline.safetensors')}
         with safe_open(str(weights['baseline.safetensors']), framework='pt', device='cpu') as reader:
             draft = reader.metadata()
@@ -191,6 +210,8 @@ def package(out, encoder_dir, *, no_encoder=False, encoder_only=False,
             refiner = reader.metadata()
         variant = dict(head=draft['head'], draft_epoch=draft.get('source_epoch', 'unknown'),
                        seed=refiner['source_seed'], refiner_epoch=refiner['source_epoch'])
+        if draft_tta == 'd4':
+            variant.update(draft_tta=draft_tta,training_data=refiner['training_data'],epoch_protocol=refiner['epoch_protocol'])
         return _package(out, encoder_dir, **options, weight_sources=weights, variant=variant)
 
 
@@ -202,13 +223,14 @@ def main():
     parser.add_argument('--encoder-url', help='Replace the encoder ZIP URL placeholder only in the packaged README')
     parser.add_argument('--probe-checkpoint', type=Path, help='Export this trusted draft checkpoint for this package only')
     parser.add_argument('--refiner-checkpoint', type=Path, help='Export this trusted refiner checkpoint for this package only')
+    parser.add_argument('--draft-tta', choices=('none','d4'), default='none')
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--no-encoder', action='store_true', help='Small Gradescope ZIP, excluding all three encoder files')
     mode.add_argument('--encoder-only', action='store_true', help='Separate ZIP of three encoder files and LICENSE.md')
     args = parser.parse_args()
     package(args.out, args.encoder_dir, no_encoder=args.no_encoder, encoder_only=args.encoder_only,
             scc_encoder_dir=args.scc_encoder_dir, encoder_url=args.encoder_url,
-            probe_checkpoint=args.probe_checkpoint, refiner_checkpoint=args.refiner_checkpoint)
+            probe_checkpoint=args.probe_checkpoint, refiner_checkpoint=args.refiner_checkpoint, draft_tta=args.draft_tta)
 
 
 if __name__ == '__main__':

@@ -1542,3 +1542,49 @@ Observed timings are corruption_seconds in milliseconds, excluding cache reads; 
 - PG2: each output has exactly the expected835 IDs, 1024x1024 uint8 road_masks containing only0/1, finite float32 probabilities in[0,1], probabilities/masks agree at0.5, run.json exists, and every image core count equals K. Record separate encoding/refinement times and allocation peaks, encoder release and actual feature-plus-draft cache bytes. The encoder is not included in either ZIP.
 - PG3: all K4 trace probabilities at step2 equal the separately produced K2 probabilities exactly, with matching thresholded masks. The outer runner retains control of K; no step/final-step indicator is passed to the model.
 - The no-TTA path keeps the legacy feature-only cache and operation order. Byte-for-byte regression applies to prediction/probability/trace payloads; run.json contains timings and source hashes and therefore cannot be byte-identical between executions. The existing e6_s0.zip itself is immutable. New TTA caches use original-view fp32 features (16MiB) plus fp32 mean draft logits (4MiB), totaling20MiB/image plus two NPY headers. Original-view logits are reused; views1..7 are inverse-aligned, added sequentially in fp32, then divided by8, matching the research path.
+
+## 2026-11-23 - Draft-TTA submission implementation, packages and verification
+
+- Implemented on charles/submission-tta from clean main a3c67ad. Acceptance gates were committed separately as6f482e4 before any GPU execution; no GPU job was submitted. No network, installation, push, pretrained encoder CPU load, real-image CPU forward, existing result/checkpoint/cache change or official runner/metric edit occurred. All scientific results remain unchanged.
+- Read-only structure audit: submission/baseline.py loads explicit local frozen encoder/head weights; submission/model.py keeps the learned initializer and shared core step with K owned by the outer runner; submission/predict.py caches original float32 features, releases the encoder, then refines. scripts/package_submission.py copies an explicit allowlist and privately exports selected safetensors. jobs/submission_e6_acceptance.qsub is the unchanged independent-unpack/local-encoder precedent. Research TTA is analysis/evaluate_draft_tta.py:d4/average_d4_logits, also used by scripts/cache_tta_draft.py and live stress evaluation.
+- Verified e6, TVS s1 epoch2 and CD s0 best epoch1 inference configurations/state keys/shapes agree: dimension256, layer1, heads8, MLP ratio4, patch16, conv_upsample, image1024, no reset/no-feedback intervention, untied0, no detail head and no delta bound. Training augmentation/corruption and TVS Train+Val-sel membership do not alter inference architecture.
+- Added draft_tta metadata (d4 or legacy default none). D4 computes exactly eight encoder/head views: retain original-view f/logit, inverse-align views1..7 in the research order, sequentially add float32 logits and divide by8. The refiner sees only original-view features. Exported training provenance distinguishes Train-only CD from Train+Val-sel TVS fixed epoch2. No optimizer/RNG/training history or encoder tensor enters the package.
+- The d4 two-phase path caches original float32 features16MiB and float32 TTA logits4MiB per image, with two128-byte NPY headers (20MiB+256bytes/image, about16.31GiB for835). The reservation includes additional headers/margin; actual file bytes are recorded in run.json. Encoder release precedes refiner allocation. Single-pass uses the same TTA helper. The none branch preserves its feature-only cache, operations, output schema and numeric predictions.
+- Added scripts/submission_tta_acceptance.py and jobs/submission_tta_acceptance.qsub. The supervisor is CUDA-free; fetch/ZIP handling is CPU-only, repository reference and each isolated package predictor are serial CUDA children, and official score workers use spawn with no CUDA. The package runs with repository PYTHONPATH removed and an empty HF cache. Encoder acquisition uses the supplied SCC directory by default, with the existing distributed Drive link as preparation fallback. The repository README retains both placeholders; the new ZIPs retain the SCC placeholder to avoid personal paths and fill only the original Drive URL.
+- PG1 copies archived clean/stress official reference scores and compares60 domain/component entries, with pass/manual/fail bands registered above. Pixel flips are package versus a fresh original repository forward (clean uses the existing passed TTA cache; stress uses live research TTA); archived masks are unavailable, and the report states that scope. PG2 validates835 IDs, 0/1 uint8 road masks,1024x1024 resolution, finite float32 probabilities in[0,1], run.json and exact core counts. PG3 checks every K4 step2 probability against independent K2 probabilities. Phase times/allocation peaks/cache file bytes and encoder release are retained in per-run reports. All scratch is removed; compact logs/reports remain under runs/.
+- L40S planning: five package encoding passes5*835*8*.04=1336s; package refiners835*19*.012=190.38s; fresh repository reference835*(.04+.32+12*.012)=420.84s; official scoring5*835*.125=521.875s. Add430.86s as a conservative head-forward allowance using the earlier GPU head training rate(.086/8 per image), giving2899.955s. Add1500s for about200GiB cache/output/prefix I/O, acquisition and extraction, and300s for deferred unit tests in TVS. Applying1.3 margin+300s and rounding to minutes gives6420s (~107min); both acceptance jobs reserve02:00:00,8 CPUs,1 GPU,gpu_c8.0,mem_per_core8G,mail ea,logs runs/logs. Require64GiB scratch and gpu_type=L40S in manual commands.
+- Related submission tests passed29 cases in27.007s before removing duplicate discovery of an imported fixture TestCase. The final dedicated TTA module passed all9 cases in7.657s: eight transform inverses, exact research accumulation/eight calls, identity logits, fp32 cache roundtrip/rejecting fp16, immutable e6-code-path byte parity for PNG/NPY/traces, single/two-phase parity, metadata/provenance, precision bands and CUDA-free acceptance import. Both real package directories independently import their own modules with repository PYTHONPATH removed and strictly load only the refiner/head on CPU; no DINO model is loaded.
+- IMPORTANT: the sole local full unittest attempt was stopped by the178s safety timeout (exit124), without a final unittest summary. It is NOT recorded as a pass. Log: runs/submission_tta_verify.yq0jk0/unittest.log. AGENTS.md limits login-node CPU time and forbids blindly repeating an interrupted command; no second full local run occurred. The TVS acceptance qsub now runs the full suite first on the GPU node in a separate CUDA_VISIBLE_DEVICES-empty CPU process. That process exits before any CUDA work; a test failure stops TVS acceptance. Full-suite acceptance remains pending until that manual job completes. bash -n and git diff --check pass after this shell-only change.
+- Prediction byte parity excludes inherently variable run.json timings/source hashes; its legacy field set remains unchanged. The existing e6_s0.zip SHA remains c7f9118b5ae0095f7b1d120c38aad71a6b6ca3c0d9913e5247d9318ef29b08d6. The new packages pass CRC, strict standalone refiner/head load and raw-member personal-path scans. No member exceeds50MB, no encoder weights/data/logs are included, and no binary artifact is staged. GPU PG1/PG2/PG3 remain unexecuted locally.
+- Generated runs/submission_packages/tvs_s1_tta.zip: 8705642 bytes, SHA256 c723bdaa015ee6b3f82bdb34a94ad994b712bae36b75fd1eb8124707105b40f6,25 members. Encoder weights are absent; LICENSE.md is retained.
+- Generated runs/submission_packages/cd_s0_tta.zip: 8695465 bytes, SHA256 89384611b1cc201c122834f1b581bdb5c34d888555c24fa232901eba48fc96a7,25 members. Encoder weights are absent; LICENSE.md is retained.
+
+### Shared small-ZIP member inventory
+
+| Member | TVS bytes | CD bytes |
+| --- | --- | --- |
+| requirements.txt | 356 | 356 |
+| src/looproad/__init__.py | 0 | 0 |
+| src/looproad/data/__init__.py | 0 | 0 |
+| src/looproad/data/road_dataset.py | 2579 | 2579 |
+| src/looproad/encoders/__init__.py | 0 | 0 |
+| src/looproad/encoders/huggingface.py | 6018 | 6018 |
+| src/looproad/encoders/resnet.py | 2036 | 2036 |
+| src/looproad/eval/__init__.py | 0 | 0 |
+| src/looproad/eval/structured_errors.py | 15873 | 15873 |
+| src/looproad/models/__init__.py | 0 | 0 |
+| src/looproad/models/detail_features.py | 464 | 464 |
+| src/looproad/models/draft_head.py | 5944 | 5944 |
+| src/looproad/models/linear_probe.py | 1128 | 1128 |
+| src/looproad/models/refiner.py | 12231 | 12231 |
+| src/looproad/train/__init__.py | 0 | 0 |
+| submission/README.md | 24058 | 24059 |
+| submission/__init__.py | 82 | 82 |
+| submission/baseline.py | 5325 | 5325 |
+| submission/baseline.safetensors | 2641028 | 2641028 |
+| submission/encoder/LICENSE.md | 7503 | 7503 |
+| submission/encoder_sha256.json | 416 | 416 |
+| submission/fetch_encoder.py | 8819 | 8819 |
+| submission/model.py | 2785 | 2785 |
+| submission/model.safetensors | 8969396 | 8969396 |
+| submission/predict.py | 19406 | 19406 |

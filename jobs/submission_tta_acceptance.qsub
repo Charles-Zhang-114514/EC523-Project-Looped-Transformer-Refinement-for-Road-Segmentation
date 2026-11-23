@@ -1,0 +1,50 @@
+#!/bin/bash -l
+#$ -N ec523-submission-tta
+#$ -P ec523kb
+#$ -cwd
+#$ -pe omp 8
+#$ -l gpus=1
+#$ -l gpu_c=8.0
+#$ -l mem_per_core=8G
+#$ -l h_rt=02:00:00
+#$ -m ea
+#$ -j y
+#$ -o runs/logs/
+
+# L40S: package encoder5*835*8*.04=1336s; refiner835*19*.012=190.38s;
+# fresh research reference835*(.04+.32+12*.012)=420.84s;
+# official scoring5*835*.125=521.875s. Subtotal2469.095s.
+# Conservatively charge8*835*6*(.086/8)=430.86s for draft-head forwards
+# using the measured GPU training head rate as an upper bound:2899.955s total.
+# Add1500s for ~200GiB cache/output I/O, prefix traces and encoder copy;
+# Reserve300s for the deferred CPU-only unit suite on the GPU node (TVS only).
+# 1.3*(2899.955+1500+300)+300 rounds to6420s (~107min).
+# Reserve120min and64GiB scratch. No pretrained encoder runs on CPU.
+set -euo pipefail
+REPO="$SGE_O_WORKDIR"
+NODE_TMP="$TMPDIR"
+source "$REPO/env.sh"
+cd "$REPO"
+export TMPDIR="$NODE_TMP" TMP="$NODE_TMP" TEMP="$NODE_TMP"
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1
+export PYTHONDONTWRITEBYTECODE=1
+case "$PKG" in tvs|cd) ;; *) echo 'Set PKG=tvs or cd' >&2; exit 2 ;; esac
+nvidia-smi --query-gpu=name,compute_mode --format=csv
+python - <<'VERSIONS'
+import sys,torch,numpy,transformers
+print('Versions:',sys.version.split()[0],torch.__version__,numpy.__version__,transformers.__version__,flush=True)
+VERSIONS
+git rev-parse HEAD
+if [ "$PKG" = tvs ]; then
+    UNIT_LOG="runs/logs/submission_tta_unittest_$JOB_ID.log"
+    # The sole login-node full-suite attempt hit its178s safety timeout.
+    # This separate CPU-only process exits before any CUDA child starts.
+    if CUDA_VISIBLE_DEVICES="" python -m unittest discover tests > "$UNIT_LOG" 2>&1; then
+        tail -5 "$UNIT_LOG"
+    else
+        tail -25 "$UNIT_LOG"
+        exit 1
+    fi
+fi
+python -u scripts/submission_tta_acceptance.py --pkg "$PKG" --scratch "$TMPDIR" --reports "runs/submission_tta_acceptance/$PKG/$JOB_ID"
