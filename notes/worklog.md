@@ -1663,3 +1663,37 @@ for label, checkpoint in [('tvs_s1_tta', 'runs/refiner_r6/TVS_s1/checkpoints/epo
 qsub -l gpu_type=L40S -v PKG=tvs jobs/submission_tta_acceptance.qsub
 qsub -l gpu_type=L40S -v PKG=cd jobs/submission_tta_acceptance.qsub
 ```
+
+## 2026-11-23 - Rebuilt TVS and CD submission GPU acceptance passes
+
+- Read AGENTS.md and audited only existing SGE logs and saved acceptance JSON. Entry state: charles/submission-tta at914ee7e, clean tracked working tree. No code, ZIP, checkpoint, cache or research result was modified; no training, inference, local tests, network access, push or job submission was performed.
+- TVS job8894869 and CD job8894870 both ran code HEAD914ee7e0c84b283a9d1eae06e6098ce31b6201fd. SGE logs report NVIDIA L40S / Exclusive_Process and Python3.12.4, torch2.6.0+cu124, numpy2.3.5, transformers4.57.6. The GPU query lists four devices; it is not evidence of multi-GPU use.
+- TVS pre-acceptance CPU-only full suite:271 tests in107.693s, OK(skipped=1):270 passed,0 failures,0 errors,1 known skip. Evidence: runs/logs/submission_tta_unittest_8894869.log and TVS SGE lines11-13. No full suite was rerun on the login node.
+- Both jobs printed SUBMISSION_TTA_ACCEPTANCE_COMPLETE. No Traceback, OOM, killed, timeout or failure marker was observed in the SGE logs or the TVS test log.
+
+| Package | Job | ZIP SHA256 printed in SGE line1 and saved JSON | PG1 comparisons | PG1 maximum absolute difference | PG2 | PG3 |
+| --- | --- | --- | ---: | ---: | --- | --- |
+| TVS | 8894869 | 11004edfeda58759c9c19103c214be6dd0d942ca8eae0fcd5d70f4e28c61b053 | 60 | 1.84272195877244e-07 | pass | pass |
+| CD | 8894870 | 66f919cc6cb5c43c94f5b80b1c5d01df71c7d01159ee842770eca632d5ac407b | 60 | 1.99002096246126e-07 | pass | pass |
+
+- PG1 includes clean K1/2/4/8 and stress K4, each with Overall/Urban/Rural x IoU/clDice/BIoU/A:60 comparisons per package, all within1e-5. No manual precision-band decision is needed. Pixel flips below compare against fresh repository inference; archived research masks are unavailable. Metrics compare against archived research scores. Small differences are observed without attributing their cause to bf16.
+- PG2 passes in every evaluated group:835 matching image IDs; uint8 road_masks contain only0/1 and have shape1024x1024; probabilities are finite float32 in[0,1], match mask shape and threshold0.5; run.json exists and records the expected K, D4 draft TTA and two-phase mode. Each package passes4175 per-image core-count checks with calls exactly K.
+- PG3 passes for both packages:for all835 clean images, K4 trace at step2 and independently evaluated K2 probabilities are exactly equal.
+- Phase times below include model loading and associated I/O; K4 clean additionally saves traces. Peaks are allocated CUDA memory, not GPU-wide reserved memory. Cache bytes count saved array files, not total filesystem block usage.
+
+| Package | Evaluation | Flips Overall/Urban/Rural | Encoding seconds | Refiner seconds | Encoding peak bytes | Refiner peak bytes | Cache bytes |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| TVS | clean_k1 | 3/1/2 | 376.695165 | 23.728309 | 2311006208 | 582118400 | 17511432960 |
+| TVS | clean_k2 | 2/1/1 | 377.226115 | 29.540465 | 2311006208 | 586312704 | 17511432960 |
+| TVS | clean_k4 | 3/2/1 | 377.279791 | 51.376367 | 2311006208 | 586312704 | 17511432960 |
+| TVS | clean_k8 | 3/1/2 | 375.798793 | 58.359111 | 2311006208 | 586312704 | 17511432960 |
+| TVS | stress_k4 | 0/0/0 | 375.342056 | 38.332194 | 2311006208 | 586312704 | 17511432960 |
+| CD | clean_k1 | 2/1/1 | 375.477577 | 23.307441 | 2311006208 | 582118400 | 17511432960 |
+| CD | clean_k2 | 2/1/1 | 375.575558 | 28.345904 | 2311006208 | 586312704 | 17511432960 |
+| CD | clean_k4 | 4/4/0 | 376.046330 | 79.502902 | 2311006208 | 586312704 | 17511432960 |
+| CD | clean_k8 | 3/1/2 | 374.487099 | 58.323470 | 2311006208 | 586312704 | 17511432960 |
+| CD | stress_k4 | 0/0/0 | 375.087474 | 38.749538 | 2311006208 | 586312704 | 17511432960 |
+
+- All ten sequential caches were removed. Each cache held17511432960 bytes (16.308793GiB). Encoding peak was2311006208 bytes (2.152292GiB); refiner peak was582118400 bytes (0.542140GiB) at K1 and586312704 bytes (0.546046GiB) otherwise.
+- Sum of the five package inference phases:TVS encoding1882.341921s and refinement201.336446s; CD encoding1876.674038s and refinement228.229255s. These sums exclude reference/scoring/preparation/tests and are not total SGE job wall time.
+- Outcome:both rebuilt ZIPs pass all requested acceptance gates, including the TVS zero-failure full suite. They are ready to upload. This is packaging acceptance, with no new scientific model-selection claim. No upload was performed.
