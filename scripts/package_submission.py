@@ -87,18 +87,71 @@ def payload_files(encoder_dir, *, no_encoder=False, encoder_only=False, weight_s
     return dict(sorted(selected.items())), licenses
 
 
+MAINTAINER_HEADING = '## Build the small submission and separate encoder ZIP'
+DEPLOYMENT_PLACEHOLDERS = ('<SCC_ENCODER_DIR>', '<ENCODER_ZIP_URL>')
+
+
+def readme_sections(text):
+    """Treat everything before the maintainer build section as reader-facing."""
+    head, separator, tail = text.partition(MAINTAINER_HEADING)
+    return head, separator + tail
+
+
+def validate_deployment_values(scc_encoder_dir, encoder_url):
+    """Values are inserted inside existing shell double quotes, never escaped."""
+    for label, value in (('--scc-encoder-dir', scc_encoder_dir), ('--encoder-url', encoder_url)):
+        if value is not None and any(character in value for character in ('"', "'", chr(96), '$', '\n', '\r', '\\')):
+            raise ValueError(f'{label} contains a quote, escape or shell substitution')
+    if encoder_url is not None:
+        from urllib.parse import urlsplit
+        parts = urlsplit(encoder_url)
+        if (any(character.isspace() for character in encoder_url)
+                or parts.scheme not in ('https', 'http', 'file')
+                or (parts.scheme != 'file' and not parts.netloc)
+                or (parts.scheme == 'file' and not parts.path)):
+            raise ValueError('--encoder-url must be a single unquoted download URL')
+
+
+def validate_packaged_readme(content, source, *, scc_encoder_dir=None):
+    """Reject bad rendered instructions before a ZIP or output tree is created."""
+    text = content.decode('utf-8') if isinstance(content, bytes) else content
+    quick, maintainer = readme_sections(text)
+    _, original_maintainer = readme_sections(source.read_text(encoding='utf-8'))
+    if maintainer != original_maintainer:
+        raise ValueError('The maintainer packaging section must remain byte-for-byte unchanged')
+    if any(token in quick for token in DEPLOYMENT_PLACEHOLDERS):
+        raise ValueError('Quick start contains an unresolved encoder placeholder')
+    if '""' in text:
+        raise ValueError('README contains consecutive double quotes')
+    fence = chr(96) * 3
+    blocks = re.findall(r'^'+fence+r'(?:bash|sh|shell)[ \t]*\n(.*?)^'+fence+r'[ \t]*$', quick, re.MULTILINE | re.DOTALL)
+    for index, command_block in enumerate(blocks, 1):
+        # Whole blocks preserve for/if/heredoc and line-continuation context.
+        # bash parses every command without executing any of them.
+        result = subprocess.run(['bash', '-n'], input=command_block, text=True,
+                                capture_output=True, timeout=10)
+        if result.returncode:
+            raise ValueError(f'Quick start shell block {index} fails bash -n: {result.stderr.strip()}')
+    if '# Quick start' in quick and not blocks:
+        raise ValueError('Quick start has no validated shell commands')
+    scanned = quick.replace(scc_encoder_dir, '<AUTHORIZED_SCC_SOURCE>', 1) if scc_encoder_dir else quick
+    scanned += maintainer
+    account = os.environ.get('USER', '')
+    if (re.search(r'/(?:project[a-z]+|usr\d+|home)/', scanned)
+            or (account not in ('', 'root', 'nobody') and re.search(r'\b'+re.escape(account)+r'\b', scanned))):
+        raise ValueError('Unexpected personal path/account outside the authorized SCC source')
+    return dict(shell_blocks_checked=len(blocks), maintainer_unchanged=True,
+                quick_start_placeholders=False, consecutive_double_quotes=False)
+
+
 def render_readme(source, *, scc_encoder_dir=None, encoder_url=None):
-    """Fill only the distributed README; never modify its repository template."""
-    replacements = {'<SCC_ENCODER_DIR>': scc_encoder_dir,
-                    '<ENCODER_ZIP_URL>': encoder_url}
-    for placeholder, flag in (('<SCC_ENCODER_DIR>', '--scc-encoder-dir'),
-                              ('<ENCODER_ZIP_URL>', '--encoder-url')):
-        if replacements[placeholder] is None:
-            print(f'WARNING: {flag} not provided; keeping {placeholder} in packaged README.', flush=True)
-    text = source.read_bytes().decode('utf-8')
-    text = re.sub(r'<SCC_ENCODER_DIR>|<ENCODER_ZIP_URL>',
-                  lambda match: replacements[match[0]] if replacements[match[0]] is not None else match[0], text)
-    return text.encode('utf-8')
+    """Fill only Quick start; preserve maintenance examples and the template."""
+    validate_deployment_values(scc_encoder_dir, encoder_url)
+    replacements = dict(zip(DEPLOYMENT_PLACEHOLDERS, (scc_encoder_dir, encoder_url)))
+    quick, maintainer = readme_sections(source.read_text(encoding='utf-8'))
+    quick = re.sub(r'<SCC_ENCODER_DIR>|<ENCODER_ZIP_URL>',
+                   lambda match: replacements[match[0]] if replacements[match[0]] is not None else match[0], quick)
+    return (quick + maintainer).encode('utf-8')
 
 
 def _package(out, encoder_dir, *, no_encoder=False, encoder_only=False,
@@ -137,6 +190,9 @@ def _package(out, encoder_dir, *, no_encoder=False, encoder_only=False,
                        "D4 augmentation and draft corruption are training-only; "
                        "the inference refiner has no detail head and no delta bound.\n")
         readme = text.replace('# Quick start\n', '# Quick start\n' + banner, 1).encode('utf-8')
+    if readme is not None:
+        audit = validate_packaged_readme(readme, files[readme_path], scc_encoder_dir=scc_encoder_dir)
+        print('README_CHECK ' + json.dumps(audit, sort_keys=True), flush=True)
     out.parent.mkdir(parents=True, exist_ok=True)
     size = sum(source.stat().st_size for source in files.values())
     if readme is not None:
@@ -180,6 +236,7 @@ def _package(out, encoder_dir, *, no_encoder=False, encoder_only=False,
 def package(out, encoder_dir, *, no_encoder=False, encoder_only=False,
             scc_encoder_dir=None, encoder_url=None, probe_checkpoint=None, refiner_checkpoint=None, draft_tta="none"):
     """Default uses untouched Midway exports; opt-in checkpoints export privately."""
+    validate_deployment_values(scc_encoder_dir, encoder_url)
     options = dict(no_encoder=no_encoder, encoder_only=encoder_only,
                    scc_encoder_dir=scc_encoder_dir, encoder_url=encoder_url)
     if draft_tta not in ('none','d4'):

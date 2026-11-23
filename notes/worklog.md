@@ -1588,3 +1588,30 @@ Observed timings are corruption_seconds in milliseconds, excluding cache reads; 
 | submission/model.py | 2785 | 2785 |
 | submission/model.safetensors | 8969396 | 8969396 |
 | submission/predict.py | 19406 | 19406 |
+
+## 2026-11-23 - Submission README deployment repair and byte-preserving repack
+
+- Re-read AGENTS.md and confirmed clean charles/submission-tta at b7b149f. Only packaging, the README template, a related test module, this worklog and the explicitly approved one-line qsub checksum addition are changed. No GPU job, network access, installation, push, pretrained encoder CPU load, real-image CPU forward, checkpoint/cache/result change or inference-code edit occurred.
+- Root cause: the previous task invoked the Python package API, not a shell CLI, and omitted scc_encoder_dir. Its URL regex excluded whitespace/angle brackets but included a closing double quote; rstrip(chr(96)) removed only a terminal backtick. The extracted value ended with confirm=t followed by a double quote. The former render_readme at b7b149f:scripts/package_submission.py:90-102 globally replaced placeholders without validating final shell instructions. The missing SCC value was warned about but preserved.
+- The prior actual invocation was the following API call, using url from that faulty extraction. The URL is public; no operator-specific directory is recorded here.
+
+```python
+url = next(u for u in re.findall(r'https://[^\s<>]+', text)
+           if 'drive.usercontent.google.com' in u).rstrip(chr(96))
+for label, checkpoint in [('tvs_s1_tta', 'runs/refiner_r6/TVS_s1/checkpoints/epoch_002.pt'),
+                          ('cd_s0_tta', 'runs/refiner_r5/CD_s0/checkpoints/best.pt')]:
+    package(root/'runs/submission_packages'/label, root/'submission/encoder',
+            no_encoder=True, probe_checkpoint=root/'runs/draft_head/A1-i/best.pt',
+            refiner_checkpoint=root/checkpoint, draft_tta='d4', encoder_url=url)
+```
+
+- Added explicit rejection of quoted/escaped deployment values and malformed URLs. Rendering substitutes only reader-facing content before the maintainer build section. Before writing a payload or ZIP, validate the final banner-inserted README: Quick start contains no deployment placeholders; the entire README contains no consecutive double quotes; all16 real Quick start Bash/sh/shell blocks pass bash -n without executing commands; the full maintainer section equals the repository template verbatim. Complete blocks preserve loops, heredocs and continuations while all commands are parsed.
+- Updated the template with an independent plain download-link line before quoted shell commands. The unchanged acceptance URL discovery therefore also returns a clean URL. Maintainer examples retain literal placeholders and document required deployment arguments. The repository template has no operator-specific directory. The user authorized their exact SCC source only in packaged Quick start: the scan masks that single occurrence and rejects other personal paths/accounts.
+- Repacked with the user-supplied SCC directory and the exact clean URL https://drive.usercontent.google.com/download?id=1iGfl_rdQniNNOWuw6OMnzun9eMdjDWuu&export=download&confirm=t . No quote is part of either parameter value. Reused each prior package's two safetensors verbatim via the existing weight_sources interface rather than re-exporting. All25 member names match and all24 non-README members are byte-identical to the prior ZIP, including both weight files and every inference module.
+- Built in staging and verified CRC, all README checks, the narrowly authorized path exception, and strict independent-directory CPU refiner/head loading with repository PYTHONPATH removed and bytecode disabled. No DINO encoder was loaded. Promoted only after both packages passed. Prior ZIPs/payloads remain under runs/submission_packages/readme_repack.cdygd_h5/previous; e6_s0.zip is untouched.
+- Related tests: single-threaded python -m unittest tests.test_package_readme tests.test_submission_conv_draft with source env.sh and explicit repository/src PYTHONPATH passed10 tests in0.751s. Tests cover quoted URL rejection with no ZIP/payload, valid package/CRC, unresolved values, Bash syntax errors, consecutive quotes, maintenance preservation and unchanged acceptance URL discovery. No full suite was repeated; the prior deferred GPU-node full-suite step remains unchanged.
+- The user explicitly approved exactly one extra qsub line. It prints sha256sum of the selected canonical ZIP before GPU work; bash -n passes. Existing acceptance still reads the same canonical filenames and computes zip_sha256 in metrics.json, while the approved line now also records it in the SGE text log. No acceptance Python or inference code changed. The two manual qsub commands remain unchanged.
+
+- New tvs_s1_tta.zip: 8705698 bytes; SHA256 552bb190bdcd8022a7466db866cfc5465c009fe1656e9ad3efd64808da1f496a; previous SHA256 c723bdaa015ee6b3f82bdb34a94ad994b712bae36b75fd1eb8124707105b40f6. CRC, standalone load and16-block README checks pass. Weight hashes remain {"baseline.safetensors": "26a6508db19769d1473e0ffe15381fcd3d019a97f01f9094e53b2fe9a1e535fa", "model.safetensors": "c6bf220cba86c3c3e445304e20fef3021425da355cff86a47a8970307a9c4174"}.
+- New cd_s0_tta.zip: 8695522 bytes; SHA256 960a73cefb7403b86cecfa1d8c17d3bf55f516601efb8fe5c94ed89a997fd48f; previous SHA256 89384611b1cc201c122834f1b581bdb5c34d888555c24fa232901eba48fc96a7. CRC, standalone load and16-block README checks pass. Weight hashes remain {"baseline.safetensors": "81376448cd5ed9ae1a368031a855c49b1342f9bdd2f75340e5bb15796a46547c", "model.safetensors": "56bcbeca4bd77cf2493781f1b07e449d03c5af0af62ea411229026b77f84152d"}.
+- Both final README grep outputs are identical: clean direct URL at line50, authorized SCC command at94, correctly quoted URL command at100; placeholders occur only in the maintainer section at436/453/459. No consecutive double quote occurs. No ZIP/image/weight is tracked; inference-source diffs are empty.

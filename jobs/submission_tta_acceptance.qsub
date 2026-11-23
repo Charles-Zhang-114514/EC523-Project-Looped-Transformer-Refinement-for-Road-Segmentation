@@ -30,6 +30,7 @@ export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1
 export PYTHONDONTWRITEBYTECODE=1
 case "$PKG" in tvs|cd) ;; *) echo 'Set PKG=tvs or cd' >&2; exit 2 ;; esac
+if [ "$PKG" = tvs ]; then sha256sum runs/submission_packages/tvs_s1_tta.zip; else sha256sum runs/submission_packages/cd_s0_tta.zip; fi
 nvidia-smi --query-gpu=name,compute_mode --format=csv
 python - <<'VERSIONS'
 import sys,torch,numpy,transformers

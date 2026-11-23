@@ -33,10 +33,13 @@ measurements. A full clean/stress engineering acceptance reserves two hours
 and 64 GiB scratch, including prefix traces and fresh repository comparisons.
 
 Use the encoder acquisition options and the out_k1/out_k2/out_k4 commands below.
-The small package contains no encoder weights. The repository README retains
-<SCC_ENCODER_DIR> and <ENCODER_ZIP_URL> placeholders. A distributed package may
-fill the encoder ZIP URL; use your local SCC source directory with --from-dir.
+The small package contains no encoder weights. The distributed Quick start
+supplies the SCC source directory and encoder download URL. The repository
+template and the maintainer packaging examples retain deployment placeholders.
 No installation or download is performed by inference itself.
+
+Direct encoder ZIP download:
+<ENCODER_ZIP_URL>
 
 
 Unzip the small Gradescope package into an empty folder, prepare Python 3.12,
@@ -438,7 +441,8 @@ Use the Quick start loop for either package: `out_k1/road_masks/`,
 refinement rounds. Encoder acquisition and placeholders are unchanged.
 
 ```bash
-python scripts/package_submission.py --no-encoder --out runs/submission_packages/gradescope
+python scripts/package_submission.py --no-encoder --out runs/submission_packages/gradescope \
+  --scc-encoder-dir "<SCC_ENCODER_DIR>" --encoder-url "<ENCODER_ZIP_URL>"
 python scripts/package_submission.py --encoder-only --out runs/submission_packages/encoder
 ```
 
@@ -452,12 +456,11 @@ but omits all three encoder files. Without either flag, the packager retains
 the original complete-package behavior for local/manual GPU checks.
 
 Each command creates a copied directory and a sibling .zip file.
-To fill the distributed README, optionally pass --scc-encoder-dir and
+To fill the distributed Quick start, supply --scc-encoder-dir and
 --encoder-url with the real deployment values at packaging time. Only the
 copied/archived README is substituted; the repository README keeps its
-placeholders, so personal paths and links do not enter git. Omitting either
-argument preserves its placeholder and prints a warning when packaging a
-README. Encoder-only ZIPs have no README and need no substitutions.
+placeholders, so personal paths and links do not enter git. Omitting a required deployment value makes Quick start validation fail.
+The maintainer section remains unchanged, including its example placeholders. Encoder-only ZIPs have no README and need no substitutions.
 All symlinks are dereferenced. The allowlist includes only inference Python
 sources, documentation, requirements, tensor weights, encoder configs and any
 local LICENSE files. It excludes env.sh, datasets, runtime runs, course code,
