@@ -1,0 +1,19 @@
+config,split,K,IoU,clDice,BIoU,A,source_file,source_field
+Midway v2,Clean,1,45.12,57.65,6.33,41.120999999999995,User-provided public leaderboard snapshot (2026-12-02),Midway v2/Clean/K1; A=0.5*IoU+0.3*clDice+0.2*BIoU; percentage points
+Midway v2,Clean,2,45.11,57.68,6.36,41.13099999999999,User-provided public leaderboard snapshot (2026-12-02),Midway v2/Clean/K2; A=0.5*IoU+0.3*clDice+0.2*BIoU; percentage points
+Midway v2,Clean,4,45.36,57.63,6.42,41.253,User-provided public leaderboard snapshot (2026-12-02),Midway v2/Clean/K4; A=0.5*IoU+0.3*clDice+0.2*BIoU; percentage points
+Midway v2,Stress,1,45.1,57.25,6.3,40.985,User-provided public leaderboard snapshot (2026-12-02),Midway v2/Stress/K1; A=0.5*IoU+0.3*clDice+0.2*BIoU; percentage points
+Midway v2,Stress,2,45.13,57.42,6.32,41.055,User-provided public leaderboard snapshot (2026-12-02),Midway v2/Stress/K2; A=0.5*IoU+0.3*clDice+0.2*BIoU; percentage points
+Midway v2,Stress,4,45.38,57.4,6.38,41.186,User-provided public leaderboard snapshot (2026-12-02),Midway v2/Stress/K4; A=0.5*IoU+0.3*clDice+0.2*BIoU; percentage points
+e6 s0,Clean,1,44.35,61.19,6.9,41.912,User-provided public leaderboard snapshot (2026-12-02),e6 s0/Clean/K1; A=0.5*IoU+0.3*clDice+0.2*BIoU; percentage points
+e6 s0,Clean,2,44.72,61.19,7.02,42.120999999999995,User-provided public leaderboard snapshot (2026-12-02),e6 s0/Clean/K2; A=0.5*IoU+0.3*clDice+0.2*BIoU; percentage points
+e6 s0,Clean,4,45.35,61.01,7.16,42.41,User-provided public leaderboard snapshot (2026-12-02),e6 s0/Clean/K4; A=0.5*IoU+0.3*clDice+0.2*BIoU; percentage points
+e6 s0,Stress,1,44.21,60.84,6.84,41.725,User-provided public leaderboard snapshot (2026-12-02),e6 s0/Stress/K1; A=0.5*IoU+0.3*clDice+0.2*BIoU; percentage points
+e6 s0,Stress,2,44.57,61.02,6.99,41.989000000000004,User-provided public leaderboard snapshot (2026-12-02),e6 s0/Stress/K2; A=0.5*IoU+0.3*clDice+0.2*BIoU; percentage points
+e6 s0,Stress,4,45.18,60.7,7.09,42.217999999999996,User-provided public leaderboard snapshot (2026-12-02),e6 s0/Stress/K4; A=0.5*IoU+0.3*clDice+0.2*BIoU; percentage points
+TVS s1 + TTA,Clean,1,44.53,61.88,6.87,42.203,User-provided public leaderboard snapshot (2026-12-02),TVS s1 + TTA/Clean/K1; A=0.5*IoU+0.3*clDice+0.2*BIoU; percentage points
+TVS s1 + TTA,Clean,2,44.8,61.66,6.93,42.284,User-provided public leaderboard snapshot (2026-12-02),TVS s1 + TTA/Clean/K2; A=0.5*IoU+0.3*clDice+0.2*BIoU; percentage points
+TVS s1 + TTA,Clean,4,45.37,61.43,7.06,42.525999999999996,User-provided public leaderboard snapshot (2026-12-02),TVS s1 + TTA/Clean/K4; A=0.5*IoU+0.3*clDice+0.2*BIoU; percentage points
+TVS s1 + TTA,Stress,1,44.61,61.57,6.9,42.156,User-provided public leaderboard snapshot (2026-12-02),TVS s1 + TTA/Stress/K1; A=0.5*IoU+0.3*clDice+0.2*BIoU; percentage points
+TVS s1 + TTA,Stress,2,44.89,61.45,6.95,42.269999999999996,User-provided public leaderboard snapshot (2026-12-02),TVS s1 + TTA/Stress/K2; A=0.5*IoU+0.3*clDice+0.2*BIoU; percentage points
+TVS s1 + TTA,Stress,4,45.44,61.34,7.08,42.538,User-provided public leaderboard snapshot (2026-12-02),TVS s1 + TTA/Stress/K4; A=0.5*IoU+0.3*clDice+0.2*BIoU; percentage points

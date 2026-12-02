@@ -1,0 +1,271 @@
+config,seed,domain,K,A,source_file,source_field
+Original,0,Overall,0,0.5260500711824603,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/none/groups/Overall/y0_draft/scores/quality
+Original,0,Overall,1,0.5319282072466403,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/none/groups/Overall/1/scores/quality
+Original,0,Overall,2,0.5317774087609936,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/none/groups/Overall/2/scores/quality
+Original,0,Overall,4,0.5328365699548641,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/none/groups/Overall/4/scores/quality
+Original,0,Overall,8,0.5329625901519366,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/none/groups/Overall/8/scores/quality
+Original,0,Urban,0,0.5666074630544723,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/none/groups/Urban/y0_draft/scores/quality
+Original,0,Urban,1,0.5598404758837812,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/none/groups/Urban/1/scores/quality
+Original,0,Urban,2,0.5589893253886097,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/none/groups/Urban/2/scores/quality
+Original,0,Urban,4,0.560995728492593,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/none/groups/Urban/4/scores/quality
+Original,0,Urban,8,0.5623598918252757,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/none/groups/Urban/8/scores/quality
+Original,0,Rural,0,0.4546031148081102,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/none/groups/Rural/y0_draft/scores/quality
+Original,0,Rural,1,0.4805405589547287,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/none/groups/Rural/1/scores/quality
+Original,0,Rural,2,0.4814476815463452,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/none/groups/Rural/2/scores/quality
+Original,0,Rural,4,0.4811669134716644,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/none/groups/Rural/4/scores/quality
+Original,0,Rural,8,0.4796392708894788,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/none/groups/Rural/8/scores/quality
+Inference reset-state,0,Overall,0,0.5260500711824603,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/reset-state/groups/Overall/y0_draft/scores/quality
+Inference reset-state,0,Overall,1,0.5319282072466403,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/reset-state/groups/Overall/1/scores/quality
+Inference reset-state,0,Overall,2,0.518863597454552,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/reset-state/groups/Overall/2/scores/quality
+Inference reset-state,0,Overall,4,0.443452145187182,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/reset-state/groups/Overall/4/scores/quality
+Inference reset-state,0,Overall,8,0.31397950471725816,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/reset-state/groups/Overall/8/scores/quality
+Inference reset-state,0,Urban,0,0.5666074630544723,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/reset-state/groups/Urban/y0_draft/scores/quality
+Inference reset-state,0,Urban,1,0.5598404758837812,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/reset-state/groups/Urban/1/scores/quality
+Inference reset-state,0,Urban,2,0.5345594983065421,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/reset-state/groups/Urban/2/scores/quality
+Inference reset-state,0,Urban,4,0.4479564160059689,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/reset-state/groups/Urban/4/scores/quality
+Inference reset-state,0,Urban,8,0.3141640849724286,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/reset-state/groups/Urban/8/scores/quality
+Inference reset-state,0,Rural,0,0.4546031148081102,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/reset-state/groups/Rural/y0_draft/scores/quality
+Inference reset-state,0,Rural,1,0.4805405589547287,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/reset-state/groups/Rural/1/scores/quality
+Inference reset-state,0,Rural,2,0.4873502372362324,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/reset-state/groups/Rural/2/scores/quality
+Inference reset-state,0,Rural,4,0.431548130460394,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/reset-state/groups/Rural/4/scores/quality
+Inference reset-state,0,Rural,8,0.31108889608587487,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/reset-state/groups/Rural/8/scores/quality
+Inference y0 feedback + residual reset,0,Overall,0,0.5260500711824603,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/no-mask-feedback/groups/Overall/y0_draft/scores/quality
+Inference y0 feedback + residual reset,0,Overall,1,0.5319282072466403,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/no-mask-feedback/groups/Overall/1/scores/quality
+Inference y0 feedback + residual reset,0,Overall,2,0.5271452801697091,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/no-mask-feedback/groups/Overall/2/scores/quality
+Inference y0 feedback + residual reset,0,Overall,4,0.526347784282651,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/no-mask-feedback/groups/Overall/4/scores/quality
+Inference y0 feedback + residual reset,0,Overall,8,0.5262034338408845,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/no-mask-feedback/groups/Overall/8/scores/quality
+Inference y0 feedback + residual reset,0,Urban,0,0.5666074630544723,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/no-mask-feedback/groups/Urban/y0_draft/scores/quality
+Inference y0 feedback + residual reset,0,Urban,1,0.5598404758837812,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/no-mask-feedback/groups/Urban/1/scores/quality
+Inference y0 feedback + residual reset,0,Urban,2,0.567259711146633,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/no-mask-feedback/groups/Urban/2/scores/quality
+Inference y0 feedback + residual reset,0,Urban,4,0.5672330205896357,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/no-mask-feedback/groups/Urban/4/scores/quality
+Inference y0 feedback + residual reset,0,Urban,8,0.5670270568014792,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/no-mask-feedback/groups/Urban/8/scores/quality
+Inference y0 feedback + residual reset,0,Rural,0,0.4546031148081102,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/no-mask-feedback/groups/Rural/y0_draft/scores/quality
+Inference y0 feedback + residual reset,0,Rural,1,0.4805405589547287,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/no-mask-feedback/groups/Rural/1/scores/quality
+Inference y0 feedback + residual reset,0,Rural,2,0.4562709338841031,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/no-mask-feedback/groups/Rural/2/scores/quality
+Inference y0 feedback + residual reset,0,Rural,4,0.4544060296403721,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/no-mask-feedback/groups/Rural/4/scores/quality
+Inference y0 feedback + residual reset,0,Rural,8,0.4543609479768279,results/exp_infer/e0_v2_s0/metrics.json,evaluation/ablations/no-mask-feedback/groups/Rural/8/scores/quality
+Retrained reset-state,0,Overall,0,0.5260500328253587,results/exp/e1_reset_s0/metrics.json,evaluation/groups/Overall/y0_draft/scores/quality
+Retrained reset-state,0,Overall,1,0.5292718430686594,results/exp/e1_reset_s0/metrics.json,evaluation/groups/Overall/1/scores/quality
+Retrained reset-state,0,Overall,2,0.5320066986175317,results/exp/e1_reset_s0/metrics.json,evaluation/groups/Overall/2/scores/quality
+Retrained reset-state,0,Overall,4,0.5344721081117088,results/exp/e1_reset_s0/metrics.json,evaluation/groups/Overall/4/scores/quality
+Retrained reset-state,0,Overall,8,0.5160483744835693,results/exp/e1_reset_s0/metrics.json,evaluation/groups/Overall/8/scores/quality
+Retrained reset-state,0,Urban,0,0.5666073944933212,results/exp/e1_reset_s0/metrics.json,evaluation/groups/Urban/y0_draft/scores/quality
+Retrained reset-state,0,Urban,1,0.5667091282365954,results/exp/e1_reset_s0/metrics.json,evaluation/groups/Urban/1/scores/quality
+Retrained reset-state,0,Urban,2,0.5661850272866603,results/exp/e1_reset_s0/metrics.json,evaluation/groups/Urban/2/scores/quality
+Retrained reset-state,0,Urban,4,0.5615890295564291,results/exp/e1_reset_s0/metrics.json,evaluation/groups/Urban/4/scores/quality
+Retrained reset-state,0,Urban,8,0.5313361596257817,results/exp/e1_reset_s0/metrics.json,evaluation/groups/Urban/8/scores/quality
+Retrained reset-state,0,Rural,0,0.4546031148081102,results/exp/e1_reset_s0/metrics.json,evaluation/groups/Rural/y0_draft/scores/quality
+Retrained reset-state,0,Rural,1,0.462870284810552,results/exp/e1_reset_s0/metrics.json,evaluation/groups/Rural/1/scores/quality
+Retrained reset-state,0,Rural,2,0.47088522074239186,results/exp/e1_reset_s0/metrics.json,evaluation/groups/Rural/2/scores/quality
+Retrained reset-state,0,Rural,4,0.484752659164287,results/exp/e1_reset_s0/metrics.json,evaluation/groups/Rural/4/scores/quality
+Retrained reset-state,0,Rural,8,0.48570624077599034,results/exp/e1_reset_s0/metrics.json,evaluation/groups/Rural/8/scores/quality
+Single-step training,0,Overall,0,0.5260500640312998,results/exp/e3_single_s0/metrics.json,evaluation/groups/Overall/y0_draft/scores/quality
+Single-step training,0,Overall,1,0.5358195357726703,results/exp/e3_single_s0/metrics.json,evaluation/groups/Overall/1/scores/quality
+Single-step training,0,Overall,2,0.5248378625524979,results/exp/e3_single_s0/metrics.json,evaluation/groups/Overall/2/scores/quality
+Single-step training,0,Overall,4,0.46663924428354153,results/exp/e3_single_s0/metrics.json,evaluation/groups/Overall/4/scores/quality
+Single-step training,0,Overall,8,0.38903623073971083,results/exp/e3_single_s0/metrics.json,evaluation/groups/Overall/8/scores/quality
+Single-step training,0,Urban,0,0.5666074462794313,results/exp/e3_single_s0/metrics.json,evaluation/groups/Urban/y0_draft/scores/quality
+Single-step training,0,Urban,1,0.5651204656497468,results/exp/e3_single_s0/metrics.json,evaluation/groups/Urban/1/scores/quality
+Single-step training,0,Urban,2,0.545269335698804,results/exp/e3_single_s0/metrics.json,evaluation/groups/Urban/2/scores/quality
+Single-step training,0,Urban,4,0.4866047692124073,results/exp/e3_single_s0/metrics.json,evaluation/groups/Urban/4/scores/quality
+Single-step training,0,Urban,8,0.4076318343997254,results/exp/e3_single_s0/metrics.json,evaluation/groups/Urban/8/scores/quality
+Single-step training,0,Rural,0,0.4546031148081102,results/exp/e3_single_s0/metrics.json,evaluation/groups/Rural/y0_draft/scores/quality
+Single-step training,0,Rural,1,0.4827176446924819,results/exp/e3_single_s0/metrics.json,evaluation/groups/Rural/1/scores/quality
+Single-step training,0,Rural,2,0.4863844695751782,results/exp/e3_single_s0/metrics.json,evaluation/groups/Rural/2/scores/quality
+Single-step training,0,Rural,4,0.43089819724422096,results/exp/e3_single_s0/metrics.json,evaluation/groups/Rural/4/scores/quality
+Single-step training,0,Rural,8,0.3573943346430031,results/exp/e3_single_s0/metrics.json,evaluation/groups/Rural/8/scores/quality
+Original,1,Overall,0,0.5260500711824603,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/none/groups/Overall/y0_draft/scores/quality
+Original,1,Overall,1,0.5298513840840522,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/none/groups/Overall/1/scores/quality
+Original,1,Overall,2,0.5305939069756338,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/none/groups/Overall/2/scores/quality
+Original,1,Overall,4,0.5307797077733669,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/none/groups/Overall/4/scores/quality
+Original,1,Overall,8,0.5308354202366,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/none/groups/Overall/8/scores/quality
+Original,1,Urban,0,0.5666074630544723,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/none/groups/Urban/y0_draft/scores/quality
+Original,1,Urban,1,0.566741871928134,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/none/groups/Urban/1/scores/quality
+Original,1,Urban,2,0.5667750651684721,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/none/groups/Urban/2/scores/quality
+Original,1,Urban,4,0.5666901577241018,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/none/groups/Urban/4/scores/quality
+Original,1,Urban,8,0.5664804346260337,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/none/groups/Urban/8/scores/quality
+Original,1,Rural,0,0.4546031148081102,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/none/groups/Rural/y0_draft/scores/quality
+Original,1,Rural,1,0.4644024167610698,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/none/groups/Rural/1/scores/quality
+Original,1,Rural,2,0.4663127718690302,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/none/groups/Rural/2/scores/quality
+Original,1,Rural,4,0.4669374332968733,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/none/groups/Rural/4/scores/quality
+Original,1,Rural,8,0.4674151299461432,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/none/groups/Rural/8/scores/quality
+Inference reset-state,1,Overall,0,0.5260500711824603,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/reset-state/groups/Overall/y0_draft/scores/quality
+Inference reset-state,1,Overall,1,0.5298513840840522,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/reset-state/groups/Overall/1/scores/quality
+Inference reset-state,1,Overall,2,0.532586089841603,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/reset-state/groups/Overall/2/scores/quality
+Inference reset-state,1,Overall,4,0.5293897774939765,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/reset-state/groups/Overall/4/scores/quality
+Inference reset-state,1,Overall,8,0.4549077540338109,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/reset-state/groups/Overall/8/scores/quality
+Inference reset-state,1,Urban,0,0.5666074630544723,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/reset-state/groups/Urban/y0_draft/scores/quality
+Inference reset-state,1,Urban,1,0.566741871928134,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/reset-state/groups/Urban/1/scores/quality
+Inference reset-state,1,Urban,2,0.5655302890660087,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/reset-state/groups/Urban/2/scores/quality
+Inference reset-state,1,Urban,4,0.5552480862768799,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/reset-state/groups/Urban/4/scores/quality
+Inference reset-state,1,Urban,8,0.48008354955057353,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/reset-state/groups/Urban/8/scores/quality
+Inference reset-state,1,Rural,0,0.4546031148081102,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/reset-state/groups/Rural/y0_draft/scores/quality
+Inference reset-state,1,Rural,1,0.4644024167610698,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/reset-state/groups/Rural/1/scores/quality
+Inference reset-state,1,Rural,2,0.47357987489382836,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/reset-state/groups/Rural/2/scores/quality
+Inference reset-state,1,Rural,4,0.4820701443233532,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/reset-state/groups/Rural/4/scores/quality
+Inference reset-state,1,Rural,8,0.4121820346124823,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/reset-state/groups/Rural/8/scores/quality
+Inference y0 feedback + residual reset,1,Overall,0,0.5260500711824603,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/no-mask-feedback/groups/Overall/y0_draft/scores/quality
+Inference y0 feedback + residual reset,1,Overall,1,0.5298513840840522,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/no-mask-feedback/groups/Overall/1/scores/quality
+Inference y0 feedback + residual reset,1,Overall,2,0.5268461113427895,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/no-mask-feedback/groups/Overall/2/scores/quality
+Inference y0 feedback + residual reset,1,Overall,4,0.5260677863020697,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/no-mask-feedback/groups/Overall/4/scores/quality
+Inference y0 feedback + residual reset,1,Overall,8,0.5260800561536325,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/no-mask-feedback/groups/Overall/8/scores/quality
+Inference y0 feedback + residual reset,1,Urban,0,0.5666074630544723,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/no-mask-feedback/groups/Urban/y0_draft/scores/quality
+Inference y0 feedback + residual reset,1,Urban,1,0.566741871928134,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/no-mask-feedback/groups/Urban/1/scores/quality
+Inference y0 feedback + residual reset,1,Urban,2,0.5667704240402144,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/no-mask-feedback/groups/Urban/2/scores/quality
+Inference y0 feedback + residual reset,1,Urban,4,0.5665621914302896,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/no-mask-feedback/groups/Urban/4/scores/quality
+Inference y0 feedback + residual reset,1,Urban,8,0.5665745308131128,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/no-mask-feedback/groups/Urban/8/scores/quality
+Inference y0 feedback + residual reset,1,Rural,0,0.4546031148081102,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/no-mask-feedback/groups/Rural/y0_draft/scores/quality
+Inference y0 feedback + residual reset,1,Rural,1,0.4644024167610698,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/no-mask-feedback/groups/Rural/1/scores/quality
+Inference y0 feedback + residual reset,1,Rural,2,0.4564346441886019,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/no-mask-feedback/groups/Rural/2/scores/quality
+Inference y0 feedback + residual reset,1,Rural,4,0.45472939330395756,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/no-mask-feedback/groups/Rural/4/scores/quality
+Inference y0 feedback + residual reset,1,Rural,8,0.4547364413444038,results/exp_infer/e0_v2_s1/metrics.json,evaluation/ablations/no-mask-feedback/groups/Rural/8/scores/quality
+Retrained reset-state,1,Overall,0,0.5260500711824603,results/exp/e1_reset_s1/metrics.json,evaluation/groups/Overall/y0_draft/scores/quality
+Retrained reset-state,1,Overall,1,0.5279965144697798,results/exp/e1_reset_s1/metrics.json,evaluation/groups/Overall/1/scores/quality
+Retrained reset-state,1,Overall,2,0.5296993860015704,results/exp/e1_reset_s1/metrics.json,evaluation/groups/Overall/2/scores/quality
+Retrained reset-state,1,Overall,4,0.5314624951279759,results/exp/e1_reset_s1/metrics.json,evaluation/groups/Overall/4/scores/quality
+Retrained reset-state,1,Overall,8,0.5231572720447678,results/exp/e1_reset_s1/metrics.json,evaluation/groups/Overall/8/scores/quality
+Retrained reset-state,1,Urban,0,0.5666074630544723,results/exp/e1_reset_s1/metrics.json,evaluation/groups/Urban/y0_draft/scores/quality
+Retrained reset-state,1,Urban,1,0.5661459487475754,results/exp/e1_reset_s1/metrics.json,evaluation/groups/Urban/1/scores/quality
+Retrained reset-state,1,Urban,2,0.5652232517078233,results/exp/e1_reset_s1/metrics.json,evaluation/groups/Urban/2/scores/quality
+Retrained reset-state,1,Urban,4,0.5614088019805458,results/exp/e1_reset_s1/metrics.json,evaluation/groups/Urban/4/scores/quality
+Retrained reset-state,1,Urban,8,0.5428038152488749,results/exp/e1_reset_s1/metrics.json,evaluation/groups/Urban/8/scores/quality
+Retrained reset-state,1,Rural,0,0.4546031148081102,results/exp/e1_reset_s1/metrics.json,evaluation/groups/Rural/y0_draft/scores/quality
+Retrained reset-state,1,Rural,1,0.4604171105931286,results/exp/e1_reset_s1/metrics.json,evaluation/groups/Rural/1/scores/quality
+Retrained reset-state,1,Rural,2,0.46632161324737303,results/exp/e1_reset_s1/metrics.json,evaluation/groups/Rural/2/scores/quality
+Retrained reset-state,1,Rural,4,0.476926889596787,results/exp/e1_reset_s1/metrics.json,evaluation/groups/Rural/4/scores/quality
+Retrained reset-state,1,Rural,8,0.48516498929484914,results/exp/e1_reset_s1/metrics.json,evaluation/groups/Rural/8/scores/quality
+Single-step training,1,Overall,0,0.5260500711824603,results/exp/e3_single_s1/metrics.json,evaluation/groups/Overall/y0_draft/scores/quality
+Single-step training,1,Overall,1,0.5315855945640233,results/exp/e3_single_s1/metrics.json,evaluation/groups/Overall/1/scores/quality
+Single-step training,1,Overall,2,0.5303997839707281,results/exp/e3_single_s1/metrics.json,evaluation/groups/Overall/2/scores/quality
+Single-step training,1,Overall,4,0.5101909109499774,results/exp/e3_single_s1/metrics.json,evaluation/groups/Overall/4/scores/quality
+Single-step training,1,Overall,8,0.47883004884079433,results/exp/e3_single_s1/metrics.json,evaluation/groups/Overall/8/scores/quality
+Single-step training,1,Urban,0,0.5666074630544723,results/exp/e3_single_s1/metrics.json,evaluation/groups/Urban/y0_draft/scores/quality
+Single-step training,1,Urban,1,0.5645360368313153,results/exp/e3_single_s1/metrics.json,evaluation/groups/Urban/1/scores/quality
+Single-step training,1,Urban,2,0.555023119958505,results/exp/e3_single_s1/metrics.json,evaluation/groups/Urban/2/scores/quality
+Single-step training,1,Urban,4,0.52455500458577,results/exp/e3_single_s1/metrics.json,evaluation/groups/Urban/4/scores/quality
+Single-step training,1,Urban,8,0.48520788845438684,results/exp/e3_single_s1/metrics.json,evaluation/groups/Urban/8/scores/quality
+Single-step training,1,Rural,0,0.4546031148081102,results/exp/e3_single_s1/metrics.json,evaluation/groups/Rural/y0_draft/scores/quality
+Single-step training,1,Rural,1,0.4723397784649738,results/exp/e3_single_s1/metrics.json,evaluation/groups/Rural/1/scores/quality
+Single-step training,1,Rural,2,0.4843600289887232,results/exp/e3_single_s1/metrics.json,evaluation/groups/Rural/2/scores/quality
+Single-step training,1,Rural,4,0.4807196585938865,results/exp/e3_single_s1/metrics.json,evaluation/groups/Rural/4/scores/quality
+Single-step training,1,Rural,8,0.4620284762121198,results/exp/e3_single_s1/metrics.json,evaluation/groups/Rural/8/scores/quality
+Original,2,Overall,0,0.5260500328253587,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/none/groups/Overall/y0_draft/scores/quality
+Original,2,Overall,1,0.5285864484834616,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/none/groups/Overall/1/scores/quality
+Original,2,Overall,2,0.5307646378765385,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/none/groups/Overall/2/scores/quality
+Original,2,Overall,4,0.5329192033140259,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/none/groups/Overall/4/scores/quality
+Original,2,Overall,8,0.530601654870445,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/none/groups/Overall/8/scores/quality
+Original,2,Urban,0,0.5666073944933212,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/none/groups/Urban/y0_draft/scores/quality
+Original,2,Urban,1,0.5660860416357141,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/none/groups/Urban/1/scores/quality
+Original,2,Urban,2,0.5651374847396797,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/none/groups/Urban/2/scores/quality
+Original,2,Urban,4,0.5619498599708548,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/none/groups/Urban/4/scores/quality
+Original,2,Urban,8,0.5524804166077059,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/none/groups/Urban/8/scores/quality
+Original,2,Rural,0,0.4546031148081102,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/none/groups/Rural/y0_draft/scores/quality
+Original,2,Rural,1,0.461998286589295,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/none/groups/Rural/1/scores/quality
+Original,2,Rural,2,0.4691727909542781,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/none/groups/Rural/2/scores/quality
+Original,2,Rural,4,0.4798044032477922,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/none/groups/Rural/4/scores/quality
+Original,2,Rural,8,0.4890608247520509,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/none/groups/Rural/8/scores/quality
+Inference reset-state,2,Overall,0,0.5260500328253587,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/reset-state/groups/Overall/y0_draft/scores/quality
+Inference reset-state,2,Overall,1,0.5285864484834616,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/reset-state/groups/Overall/1/scores/quality
+Inference reset-state,2,Overall,2,0.5308379259743718,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/reset-state/groups/Overall/2/scores/quality
+Inference reset-state,2,Overall,4,0.5327745790976144,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/reset-state/groups/Overall/4/scores/quality
+Inference reset-state,2,Overall,8,0.515579713954837,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/reset-state/groups/Overall/8/scores/quality
+Inference reset-state,2,Urban,0,0.5666073944933212,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/reset-state/groups/Urban/y0_draft/scores/quality
+Inference reset-state,2,Urban,1,0.5660860416357141,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/reset-state/groups/Urban/1/scores/quality
+Inference reset-state,2,Urban,2,0.5649967337468845,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/reset-state/groups/Urban/2/scores/quality
+Inference reset-state,2,Urban,4,0.5595688358837362,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/reset-state/groups/Urban/4/scores/quality
+Inference reset-state,2,Urban,8,0.5291419227245372,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/reset-state/groups/Urban/8/scores/quality
+Inference reset-state,2,Rural,0,0.4546031148081102,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/reset-state/groups/Rural/y0_draft/scores/quality
+Inference reset-state,2,Rural,1,0.461998286589295,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/reset-state/groups/Rural/1/scores/quality
+Inference reset-state,2,Rural,2,0.46955975520016474,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/reset-state/groups/Rural/2/scores/quality
+Inference reset-state,2,Rural,4,0.48311234064894537,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/reset-state/groups/Rural/4/scores/quality
+Inference reset-state,2,Rural,8,0.48736221760739884,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/reset-state/groups/Rural/8/scores/quality
+Inference y0 feedback + residual reset,2,Overall,0,0.5260500328253587,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/no-mask-feedback/groups/Overall/y0_draft/scores/quality
+Inference y0 feedback + residual reset,2,Overall,1,0.5285864484834616,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/no-mask-feedback/groups/Overall/1/scores/quality
+Inference y0 feedback + residual reset,2,Overall,2,0.5284811973059025,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/no-mask-feedback/groups/Overall/2/scores/quality
+Inference y0 feedback + residual reset,2,Overall,4,0.5281577564349474,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/no-mask-feedback/groups/Overall/4/scores/quality
+Inference y0 feedback + residual reset,2,Overall,8,0.5278252945671795,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/no-mask-feedback/groups/Overall/8/scores/quality
+Inference y0 feedback + residual reset,2,Urban,0,0.5666073944933212,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/no-mask-feedback/groups/Urban/y0_draft/scores/quality
+Inference y0 feedback + residual reset,2,Urban,1,0.5660860416357141,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/no-mask-feedback/groups/Urban/1/scores/quality
+Inference y0 feedback + residual reset,2,Urban,2,0.5661638084404519,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/no-mask-feedback/groups/Urban/2/scores/quality
+Inference y0 feedback + residual reset,2,Urban,4,0.5664860187190618,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/no-mask-feedback/groups/Urban/4/scores/quality
+Inference y0 feedback + residual reset,2,Urban,8,0.5665665558498536,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/no-mask-feedback/groups/Urban/8/scores/quality
+Inference y0 feedback + residual reset,2,Rural,0,0.4546031148081102,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/no-mask-feedback/groups/Rural/y0_draft/scores/quality
+Inference y0 feedback + residual reset,2,Rural,1,0.461998286589295,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/no-mask-feedback/groups/Rural/1/scores/quality
+Inference y0 feedback + residual reset,2,Rural,2,0.46162306007447307,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/no-mask-feedback/groups/Rural/2/scores/quality
+Inference y0 feedback + residual reset,2,Rural,4,0.46030120786460615,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/no-mask-feedback/groups/Rural/4/scores/quality
+Inference y0 feedback + residual reset,2,Rural,8,0.4593020832238536,results/exp_infer/e0_v2_s2/metrics.json,evaluation/ablations/no-mask-feedback/groups/Rural/8/scores/quality
+Retrained reset-state,2,Overall,0,0.5260500328253587,results/exp/e1_reset_s2/metrics.json,evaluation/groups/Overall/y0_draft/scores/quality
+Retrained reset-state,2,Overall,1,0.5284469423112037,results/exp/e1_reset_s2/metrics.json,evaluation/groups/Overall/1/scores/quality
+Retrained reset-state,2,Overall,2,0.5304690983470642,results/exp/e1_reset_s2/metrics.json,evaluation/groups/Overall/2/scores/quality
+Retrained reset-state,2,Overall,4,0.5324521699478211,results/exp/e1_reset_s2/metrics.json,evaluation/groups/Overall/4/scores/quality
+Retrained reset-state,2,Overall,8,0.5220827310900962,results/exp/e1_reset_s2/metrics.json,evaluation/groups/Overall/8/scores/quality
+Retrained reset-state,2,Urban,0,0.5666073944933212,results/exp/e1_reset_s2/metrics.json,evaluation/groups/Urban/y0_draft/scores/quality
+Retrained reset-state,2,Urban,1,0.5662031908841363,results/exp/e1_reset_s2/metrics.json,evaluation/groups/Urban/1/scores/quality
+Retrained reset-state,2,Urban,2,0.5651705131976841,results/exp/e1_reset_s2/metrics.json,evaluation/groups/Urban/2/scores/quality
+Retrained reset-state,2,Urban,4,0.5608316231777669,results/exp/e1_reset_s2/metrics.json,evaluation/groups/Urban/4/scores/quality
+Retrained reset-state,2,Urban,8,0.5396457500602347,results/exp/e1_reset_s2/metrics.json,evaluation/groups/Urban/8/scores/quality
+Retrained reset-state,2,Rural,0,0.4546031148081102,results/exp/e1_reset_s2/metrics.json,evaluation/groups/Rural/y0_draft/scores/quality
+Retrained reset-state,2,Rural,1,0.46150382685918445,results/exp/e1_reset_s2/metrics.json,evaluation/groups/Rural/1/scores/quality
+Retrained reset-state,2,Rural,2,0.4684213132183493,results/exp/e1_reset_s2/metrics.json,evaluation/groups/Rural/2/scores/quality
+Retrained reset-state,2,Rural,4,0.48045125191440297,results/exp/e1_reset_s2/metrics.json,evaluation/groups/Rural/4/scores/quality
+Retrained reset-state,2,Rural,8,0.48755707125399816,results/exp/e1_reset_s2/metrics.json,evaluation/groups/Rural/8/scores/quality
+Single-step training,2,Overall,0,0.5260500328253587,results/exp/e3_single_s2/metrics.json,evaluation/groups/Overall/y0_draft/scores/quality
+Single-step training,2,Overall,1,0.5346537191808903,results/exp/e3_single_s2/metrics.json,evaluation/groups/Overall/1/scores/quality
+Single-step training,2,Overall,2,0.5194066293551401,results/exp/e3_single_s2/metrics.json,evaluation/groups/Overall/2/scores/quality
+Single-step training,2,Overall,4,0.482323583781931,results/exp/e3_single_s2/metrics.json,evaluation/groups/Overall/4/scores/quality
+Single-step training,2,Overall,8,0.4506728020846164,results/exp/e3_single_s2/metrics.json,evaluation/groups/Overall/8/scores/quality
+Single-step training,2,Urban,0,0.5666073944933212,results/exp/e3_single_s2/metrics.json,evaluation/groups/Urban/y0_draft/scores/quality
+Single-step training,2,Urban,1,0.5617503104365296,results/exp/e3_single_s2/metrics.json,evaluation/groups/Urban/1/scores/quality
+Single-step training,2,Urban,2,0.537556535366456,results/exp/e3_single_s2/metrics.json,evaluation/groups/Urban/2/scores/quality
+Single-step training,2,Urban,4,0.5051993323055617,results/exp/e3_single_s2/metrics.json,evaluation/groups/Urban/4/scores/quality
+Single-step training,2,Urban,8,0.4855959431139327,results/exp/e3_single_s2/metrics.json,evaluation/groups/Urban/8/scores/quality
+Single-step training,2,Rural,0,0.4546031148081102,results/exp/e3_single_s2/metrics.json,evaluation/groups/Rural/y0_draft/scores/quality
+Single-step training,2,Rural,1,0.48503493125318564,results/exp/e3_single_s2/metrics.json,evaluation/groups/Rural/1/scores/quality
+Single-step training,2,Rural,2,0.484591465458472,results/exp/e3_single_s2/metrics.json,evaluation/groups/Rural/2/scores/quality
+Single-step training,2,Rural,4,0.44140460222604516,results/exp/e3_single_s2/metrics.json,evaluation/groups/Rural/4/scores/quality
+Single-step training,2,Rural,8,0.39370170515142516,results/exp/e3_single_s2/metrics.json,evaluation/groups/Rural/8/scores/quality
+y0 feedback; keep residual,0,Urban,0,0.5666074630544723,results/exp_infer/e0_v2_s0/metrics.json,evaluation/groups/Urban/y0_draft/scores/quality
+y0 feedback; keep residual,0,Urban,1,0.5598404758837812,results/infer_probe/metrics.json,intervention_comparison/rows/0/A/1
+y0 feedback; keep residual,0,Urban,2,0.5585190040145137,results/infer_probe/metrics.json,intervention_comparison/rows/0/A/2
+y0 feedback; keep residual,0,Urban,4,0.5603545438775737,results/infer_probe/metrics.json,intervention_comparison/rows/0/A/4
+y0 feedback; keep residual,0,Urban,8,0.5606275445280563,results/infer_probe/metrics.json,intervention_comparison/rows/0/A/8
+y0 feedback; keep residual,0,Rural,0,0.4546031148081102,results/exp_infer/e0_v2_s0/metrics.json,evaluation/groups/Rural/y0_draft/scores/quality
+y0 feedback; keep residual,0,Rural,1,0.4805405589547287,results/infer_probe/metrics.json,intervention_comparison/rows/1/A/1
+y0 feedback; keep residual,0,Rural,2,0.48161284727163783,results/infer_probe/metrics.json,intervention_comparison/rows/1/A/2
+y0 feedback; keep residual,0,Rural,4,0.4813731573122275,results/infer_probe/metrics.json,intervention_comparison/rows/1/A/4
+y0 feedback; keep residual,0,Rural,8,0.4799233378626918,results/infer_probe/metrics.json,intervention_comparison/rows/1/A/8
+y0 feedback; keep residual,0,Overall,0,0.5260500711824603,results/exp_infer/e0_v2_s0/metrics.json,evaluation/groups/Overall/y0_draft/scores/quality
+y0 feedback; keep residual,0,Overall,1,0.5319282072466403,results/infer_probe/metrics.json,intervention_comparison/rows/2/A/1
+y0 feedback; keep residual,0,Overall,2,0.5315605999038563,results/infer_probe/metrics.json,intervention_comparison/rows/2/A/2
+y0 feedback; keep residual,0,Overall,4,0.5325278913101875,results/infer_probe/metrics.json,intervention_comparison/rows/2/A/4
+y0 feedback; keep residual,0,Overall,8,0.5320200530387538,results/infer_probe/metrics.json,intervention_comparison/rows/2/A/8
+y0 feedback; keep residual,1,Urban,0,0.5666074630544723,results/exp_infer/e0_v2_s1/metrics.json,evaluation/groups/Urban/y0_draft/scores/quality
+y0 feedback; keep residual,1,Urban,1,0.566741871928134,results/infer_probe/metrics.json,intervention_comparison/rows/12/A/1
+y0 feedback; keep residual,1,Urban,2,0.5667874540808104,results/infer_probe/metrics.json,intervention_comparison/rows/12/A/2
+y0 feedback; keep residual,1,Urban,4,0.5667206529985584,results/infer_probe/metrics.json,intervention_comparison/rows/12/A/4
+y0 feedback; keep residual,1,Urban,8,0.5664998464811605,results/infer_probe/metrics.json,intervention_comparison/rows/12/A/8
+y0 feedback; keep residual,1,Rural,0,0.4546031148081102,results/exp_infer/e0_v2_s1/metrics.json,evaluation/groups/Rural/y0_draft/scores/quality
+y0 feedback; keep residual,1,Rural,1,0.4644024167610698,results/infer_probe/metrics.json,intervention_comparison/rows/13/A/1
+y0 feedback; keep residual,1,Rural,2,0.4663917238733227,results/infer_probe/metrics.json,intervention_comparison/rows/13/A/2
+y0 feedback; keep residual,1,Rural,4,0.4670665326653187,results/infer_probe/metrics.json,intervention_comparison/rows/13/A/4
+y0 feedback; keep residual,1,Rural,8,0.46755506788066464,results/infer_probe/metrics.json,intervention_comparison/rows/13/A/8
+y0 feedback; keep residual,1,Overall,0,0.5260500711824603,results/exp_infer/e0_v2_s1/metrics.json,evaluation/groups/Overall/y0_draft/scores/quality
+y0 feedback; keep residual,1,Overall,1,0.5298513840840522,results/infer_probe/metrics.json,intervention_comparison/rows/14/A/1
+y0 feedback; keep residual,1,Overall,2,0.5306307043420294,results/infer_probe/metrics.json,intervention_comparison/rows/14/A/2
+y0 feedback; keep residual,1,Overall,4,0.5308463137696487,results/infer_probe/metrics.json,intervention_comparison/rows/14/A/4
+y0 feedback; keep residual,1,Overall,8,0.5309001759803569,results/infer_probe/metrics.json,intervention_comparison/rows/14/A/8
+y0 feedback; keep residual,2,Urban,0,0.5666073944933212,results/exp_infer/e0_v2_s2/metrics.json,evaluation/groups/Urban/y0_draft/scores/quality
+y0 feedback; keep residual,2,Urban,1,0.5660860565535445,results/infer_probe/metrics.json,intervention_comparison/rows/24/A/1
+y0 feedback; keep residual,2,Urban,2,0.5651004865977016,results/infer_probe/metrics.json,intervention_comparison/rows/24/A/2
+y0 feedback; keep residual,2,Urban,4,0.5616587099313795,results/infer_probe/metrics.json,intervention_comparison/rows/24/A/4
+y0 feedback; keep residual,2,Urban,8,0.550537238968141,results/infer_probe/metrics.json,intervention_comparison/rows/24/A/8
+y0 feedback; keep residual,2,Rural,0,0.4546031148081102,results/exp_infer/e0_v2_s2/metrics.json,evaluation/groups/Rural/y0_draft/scores/quality
+y0 feedback; keep residual,2,Rural,1,0.461998225726458,results/infer_probe/metrics.json,intervention_comparison/rows/25/A/1
+y0 feedback; keep residual,2,Rural,2,0.4692862899358401,results/infer_probe/metrics.json,intervention_comparison/rows/25/A/2
+y0 feedback; keep residual,2,Rural,4,0.4803718595097404,results/infer_probe/metrics.json,intervention_comparison/rows/25/A/4
+y0 feedback; keep residual,2,Rural,8,0.48945698463464266,results/infer_probe/metrics.json,intervention_comparison/rows/25/A/8
+y0 feedback; keep residual,2,Overall,0,0.5260500328253587,results/exp_infer/e0_v2_s2/metrics.json,evaluation/groups/Overall/y0_draft/scores/quality
+y0 feedback; keep residual,2,Overall,1,0.5285864266834926,results/infer_probe/metrics.json,intervention_comparison/rows/26/A/1
+y0 feedback; keep residual,2,Overall,2,0.5307858134821848,results/infer_probe/metrics.json,intervention_comparison/rows/26/A/2
+y0 feedback; keep residual,2,Overall,4,0.5329549834633269,results/infer_probe/metrics.json,intervention_comparison/rows/26/A/4
+y0 feedback; keep residual,2,Overall,8,0.5295307739046673,results/infer_probe/metrics.json,intervention_comparison/rows/26/A/8
