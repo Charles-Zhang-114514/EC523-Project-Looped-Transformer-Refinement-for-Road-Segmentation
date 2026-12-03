@@ -1732,3 +1732,13 @@ qsub -l gpu_type=L40S -v SMOKE=0 jobs/figures_masks.qsub
 ```bash
 qsub -l gpu_type=L40S -v SMOKE=1 jobs/figures_masks.qsub
 ```
+
+## 2026-12-02 - Use magenta for false negatives in the final GT panel
+
+- Read AGENTS.md; entry state was clean charles/figures atb98f050.
+- Changed the K8-vs-GT FN color from blue to magenta (#FF00FF), with matching panel caption, generated rendering-README legend, color-description docstring and existing expected-color assertion. TP green, FP red, ignored dark gray and all inter-step change colors remain unchanged. No inference, selection, index.csv, qsub or other logic was changed.
+- Single-threaded synthetic helper self-check and git diff --check pass. No smoke, real-image inference or full suite was run. No job was submitted. Per operator instruction, the next command is the full render job rather than another smoke.
+
+```bash
+qsub -l gpu_type=L40S -v SMOKE=0 jobs/figures_masks.qsub
+```
