@@ -8,6 +8,8 @@ import hashlib
 import importlib.util
 import json
 import multiprocessing as mp
+import math
+from contextlib import nullcontext
 import os
 from pathlib import Path
 import sys
@@ -74,7 +76,7 @@ def gt_comparison(prediction,gt):
     return out
 
 
-def eligible(row):
+def is_eligible(row):
     # Integer comparison includes exactly1% without rounding ambiguity.
     return row['valid_pixels']>0 and 100*row['gt_road_pixels']>=row['valid_pixels']
 
@@ -84,11 +86,96 @@ def monotonic(row):
 
 
 def chosen_cases(scored,domain):
-    rows=[r for r in scored if r['domain']==domain and eligible(r)]
+    rows=[r for r in scored if r['domain']==domain and is_eligible(r)]
     best=sorted(rows,key=lambda r:(r['delta_err'],r['id']))[:2]
     worst=sorted(rows,key=lambda r:(-r['delta_err'],r['id']))[:2]
     rising=sorted((r for r in rows if monotonic(r)),key=lambda r:(-(r['A'][8]-r['A'][1]),r['id']))
     return [(r,BEST_RULE) for r in best]+[(r,WORST_RULE) for r in worst]+[(r,MONOTONIC_RULE) for r in rising[:1]]
+
+
+SCORE_FIELDS=('id','domain','gt_road_fraction','gt_road_pixels','valid_pixels',
+              *(f'A_K{k}' for k in STAGES),*(f'FP_K{k}' for k in STAGES),*(f'FN_K{k}' for k in STAGES),'delta_err')
+
+
+def file_digest(path):
+    with Path(path).open('rb') as stream:return hashlib.file_digest(stream,'sha256').hexdigest()
+
+
+def score_record(row):
+    return dict(id=row['id'],domain=row['domain'],gt_road_fraction=row['gt_road_fraction'],
+                gt_road_pixels=row['gt_road_pixels'],valid_pixels=row['valid_pixels'],
+                **{f'A_K{k}':row['A'][k] for k in STAGES},
+                **{f'FP_K{k}':row['FP'][k] for k in STAGES},**{f'FN_K{k}':row['FN'][k] for k in STAGES},delta_err=row['delta_err'])
+
+
+def validate_score_rows(scored):
+    ids=[r['id'] for r in scored]
+    if not ids or len(ids)!=len(set(ids)):raise ValueError('Scores require nonempty unique image IDs')
+    for row in scored:
+        if row['domain'] not in ('Urban','Rural') or row['id'].split('/')[0]!=row['domain'].lower():
+            raise ValueError('Score ID/domain mismatch')
+        valid=row['valid_pixels'];roads=row['gt_road_pixels']
+        fraction=roads/valid if valid else 0.
+        if not 0<=roads<=valid or not math.isfinite(row['gt_road_fraction']) or abs(row['gt_road_fraction']-fraction)>1e-12:
+            raise ValueError('Invalid GT coverage or pixel counts')
+        for k in STAGES:
+            if not math.isfinite(row['A'][k]) or not 0<=row['A'][k]<=1:raise ValueError('Invalid saved A')
+            if not 0<=row['FP'][k]<=valid-roads or not 0<=row['FN'][k]<=roads:raise ValueError('Invalid saved FP/FN')
+        if row['delta_err']!=row['FP'][8]+row['FN'][8]-row['FP'][0]-row['FN'][0]:raise ValueError('Inconsistent delta_err')
+
+
+def write_scores(path,scored):
+    """Atomic durable export, also used to copy a validated recovery bundle."""
+    validate_score_rows(scored);path=Path(path);temporary=path.with_suffix('.csv.tmp')
+    with temporary.open('x',newline='') as stream:
+        writer=csv.DictWriter(stream,SCORE_FIELDS,lineterminator='\n');writer.writeheader()
+        writer.writerows(score_record(row) for row in scored);stream.flush();os.fsync(stream.fileno())
+    os.replace(temporary,path)
+
+
+def read_scores(path):
+    with Path(path).open(newline='') as stream:
+        reader=csv.DictReader(stream)
+        if not set(SCORE_FIELDS).issubset(reader.fieldnames or []):raise ValueError('Missing score columns')
+        scored=[dict(id=r['id'],domain=r['domain'],gt_road_fraction=float(r['gt_road_fraction']),
+                     gt_road_pixels=int(r['gt_road_pixels']),valid_pixels=int(r['valid_pixels']),
+                     A={k:float(r[f'A_K{k}']) for k in STAGES},FP={k:int(r[f'FP_K{k}']) for k in STAGES},
+                     FN={k:int(r[f'FN_K{k}']) for k in STAGES},delta_err=int(r['delta_err'])) for r in reader]
+    validate_score_rows(scored);return scored
+
+
+def summarize_selection(scored):
+    """CPU-only summary; shares the exact selector used by rendering."""
+    summary={}
+    for domain in ['Urban','Rural']:
+        domain_rows=[r for r in scored if r['domain']==domain]
+        summary[domain]=dict(scored=len(domain_rows),eligible=sum(is_eligible(r) for r in domain_rows),
+            strictly_rising=sum(is_eligible(r) and monotonic(r) for r in domain_rows),
+            selected=[dict(id=r['id'],rule=rule,delta_err=r['delta_err'],A8_minus_A1=r['A'][8]-r['A'][1])
+                      for r,rule in chosen_cases(scored,domain)])
+    return summary
+
+
+def select_panels(scored,random_ids,audit_id,smoke):
+    """Build the complete panel plan before any rendering, without CUDA."""
+    ids={r['id'] for r in scored};fixed=set(random_ids)|({audit_id} if not smoke else set())
+    if not fixed<=ids:raise ValueError('Scores lack fixed random/audit IDs')
+    panels=[(image_id,'random_seed0_unselected') for image_id in sorted(random_ids)]
+    for domain in ['Urban','Rural']:panels.extend((r['id'],rule) for r,rule in chosen_cases(scored,domain))
+    if not smoke:panels.append((audit_id,'audit21_GT_omits_road'))
+    return panels,summarize_selection(scored)
+
+
+def read_score_bundle(path,expected_ids,provenance):
+    path=Path(path);scored=read_scores(path)
+    if {r['id'] for r in scored}!=set(expected_ids):raise ValueError('Scores do not match the requested split/smoke IDs')
+    manifest=json.loads(path.with_suffix('.manifest.json').read_text())
+    if not manifest.get('complete') or manifest.get('score_images')!=len(scored):raise ValueError('Incomplete scores bundle')
+    if manifest.get('scoring_core_checks')!=8*len(scored):raise ValueError('Scores core-check count mismatch')
+    if manifest.get('scores_sha256')!=file_digest(path):raise ValueError('Scores CSV SHA256 mismatch')
+    for key,value in provenance.items():
+        if manifest.get(key)!=value:raise ValueError('Scores provenance mismatch: '+key)
+    return scored,manifest
 
 
 def render(row,packed,selection,path,audit=False):
@@ -178,7 +265,7 @@ def self_check():
     assert [r['id'] for r,rule in chosen if rule==MONOTONIC_RULE]==['rising']
     assert not any(rule==MONOTONIC_RULE for _,rule in chosen_cases(cases,'Rural'))
     assert not chosen_cases(cases,'absent')
-    assert eligible(cases[1]) and not eligible(cases[0]) and not eligible(cases[6])
+    assert is_eligible(cases[1]) and not is_eligible(cases[0]) and not is_eligible(cases[6])
     tie=case('rising_z',500,0,[.1,.3,.4,.7])
     assert [r['id'] for r,rule in chosen_cases(cases+[tie],'Urban') if rule==MONOTONIC_RULE]==['rising']
     print('MASK_SELECTION_SELF_CHECK_PASS (1pct inclusive; ignore/empty excluded; delta_err ranks; strict rise; ties; no fallback)')
@@ -191,6 +278,7 @@ def main():
     parser.add_argument('--smoke',action='store_true')
     parser.add_argument('--self-check',action='store_true')
     parser.add_argument('--out',type=Path)
+    parser.add_argument('--from-scores',type=Path,help='Reuse complete scores.csv + scores.manifest.json; infer only chosen masks')
     args=parser.parse_args()
     if args.self_check:self_check();return
     if args.out is None:parser.error('--out is required for GPU rendering')
@@ -199,12 +287,6 @@ def main():
     if out.exists():raise FileExistsError('Use a fresh output directory')
     self_check()
     import numpy as np
-    import torch
-    from PIL import Image
-    from scripts import train_refiner as runner, eval_stress
-    from analysis.evaluate_draft_tta import average_d4_logits, binary_mask
-    if not torch.cuda.is_available():raise RuntimeError('Real-image masks require a GPU job; CPU inference is forbidden')
-    device=torch.device('cuda');torch.set_num_threads(1);torch.manual_seed(0);torch.use_deterministic_algorithms(True)
     split_path=ROOT/'configs/val_split_seed0.json';split=json.loads(split_path.read_text())['Val-rep']
     dataset=Path(os.environ['EC523_DATA_DIR']);all_rows=[]
     for domain in ['Urban','Rural']:
@@ -214,8 +296,8 @@ def main():
     assert len(all_rows)==835 and len({r['id'] for r in all_rows})==835
     rng=np.random.default_rng(0);random_ids=set()
     for domain in ['Urban','Rural']:
-        eligible=[r['id'] for r in all_rows if r['domain']==domain]
-        random_ids.update(rng.choice(eligible,1 if args.smoke else 4,replace=False).tolist())
+        domain_ids=[r['id'] for r in all_rows if r['domain']==domain]
+        random_ids.update(rng.choice(domain_ids,1 if args.smoke else 4,replace=False).tolist())
     with (ROOT/'runs/manual_audit/key.csv').open() as f:
         audit=next(r['id'] for r in csv.DictReader(f) if r['audit_no']=='21')
     assert audit in {r['id'] for r in all_rows}
@@ -225,24 +307,44 @@ def main():
         assert Path(row['image']).is_file() and Path(row['label']).is_file()
     out.mkdir(parents=True)
     checkpoint=ROOT/'runs/refiner_r6/TVS_s1/checkpoints/epoch_002.pt'
-    def digest(p):
-        with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+    provenance=dict(checkpoint_sha256=file_digest(checkpoint),draft_sha256=file_digest(ROOT/'runs/draft_head/A1-i/best.pt'),
+                    split_sha256=file_digest(split_path),smoke=args.smoke)
+    source_manifest=None
+    if args.from_scores:
+        scored,source_manifest=read_score_bundle(args.from_scores,[r['id'] for r in rows],provenance)
+        trusted={r['id']:r for r in rows};scored=[dict(trusted[r['id']],**r) for r in scored]
+        write_scores(out/'scores.csv',scored)
+        copied_manifest=dict(source_manifest,scores_sha256=file_digest(out/'scores.csv'))
+        (out/'scores.manifest.json').write_text(json.dumps(copied_manifest,indent=2)+'\n')
+        panels,selection_summary=select_panels(scored,random_ids,audit,args.smoke)
+        (out/'selection_summary.json').write_text(json.dumps(selection_summary,indent=2)+'\n')
+        wanted={image_id for image_id,_ in panels};rows=[r for r in rows if r['id'] in wanted]
+    else:scored=[]
+    # The source scores are validated before any CUDA initialization.
+    import torch
+    from PIL import Image
+    from scripts import train_refiner as runner, eval_stress
+    from analysis.evaluate_draft_tta import average_d4_logits, binary_mask
+    if not torch.cuda.is_available():raise RuntimeError('Real-image masks require a GPU job; CPU inference is forbidden')
+    device=torch.device('cuda');torch.set_num_threads(1);torch.manual_seed(0);torch.use_deterministic_algorithms(True)
     encoder,head,_=runner.y0.load_frozen_probe(ROOT/'runs/draft_head/A1-i/best.pt',device)
-    model,epoch=eval_stress.load_model(checkpoint,device,digest(split_path));assert epoch==2
+    model,epoch=eval_stress.load_model(checkpoint,device,provenance['split_sha256']);assert epoch==2
     core_calls=[0]
     def hook(*_):core_calls[0]+=1
     handle=model.core.register_forward_hook(hook)
-    retained={};scored=[];pending=deque();core_checks=0;peak_bytes=0;start=time.perf_counter()
-    # Workers re-import this module without entering main; only the parent initializes CUDA.
-    with ProcessPoolExecutor(max_workers=6,mp_context=mp.get_context('spawn'),initializer=metric_init,
-                             initargs=(os.environ['EC523_STARTER_DIR'],)) as pool:
+    retained={};pending=deque();core_checks=0;peak_bytes=0;start=time.perf_counter()
+    # Keep ~0.92GiB of packed masks for a full scoring pass; no selection runs
+    # until scores.csv is closed/fsynced. Recovery needs only chosen masks.
+    pool_context=(nullcontext(None) if args.from_scores else ProcessPoolExecutor(max_workers=6,
+        mp_context=mp.get_context('spawn'),initializer=metric_init,initargs=(os.environ['EC523_STARTER_DIR'],)))
+    stream_context=nullcontext(None) if args.from_scores else (out/'scores.csv').open('x',newline='')
+    with pool_context as pool,stream_context as score_stream:
+        if score_stream is not None:
+            score_writer=csv.DictWriter(score_stream,SCORE_FIELDS,lineterminator='\n');score_writer.writeheader();score_stream.flush()
         def consume(task):
             row,packed,future=task;row=dict(row,**future.result());scored.append(row)
-            candidates=set(selected)
-            for domain in ['Urban','Rural']:candidates|={r['id'] for r,_ in chosen_cases(scored,domain)}
-            if row['id'] in candidates:retained[row['id']]=packed
-            for key in list(retained):
-                if key not in candidates:del retained[key]
+            score_writer.writerow(score_record(row));score_stream.flush()
+            retained[row['id']]=packed
             print(f"SCORED {row['id']} GT_road_fraction={row['gt_road_fraction']:.6f} delta_err={row['delta_err']} A0={row['A'][0]:.6f} A8={row['A'][8]:.6f}",flush=True)
         with torch.no_grad():
             for row in rows:
@@ -256,21 +358,22 @@ def main():
                 for k,answer,_,_ in runner.inference_steps(model,features,draft,list(range(1,9)),device):
                     assert torch.isfinite(answer).all() and core_calls[0]==int(k)
                     core_checks+=1;peak_bytes=max(peak_bytes,torch.cuda.max_memory_allocated(device));packed[int(k)]=np.packbits(binary_mask(answer).reshape(-1))
-                pending.append((row,packed,pool.submit(image_scores,(row['label'],packed))))
-                if len(pending)>=12:consume(pending.popleft())
+                if args.from_scores:retained[row['id']]=packed
+                else:
+                    pending.append((row,packed,pool.submit(image_scores,(row['label'],packed))))
+                    if len(pending)>=12:consume(pending.popleft())
             while pending:consume(pending.popleft())
+        if score_stream is not None:score_stream.flush();os.fsync(score_stream.fileno())
     handle.remove()
-    lookup={r['id']:r for r in scored};panels=[]
-    for image_id in sorted(random_ids):panels.append((image_id,'random_seed0_unselected'))
-    selection_summary={}
-    for domain in ['Urban','Rural']:
-        selected_cases=chosen_cases(scored,domain)
-        panels.extend((r['id'],rule) for r,rule in selected_cases)
-        domain_rows=[r for r in scored if r['domain']==domain]
-        selection_summary[domain]=dict(scored=len(domain_rows),eligible=sum(eligible(r) for r in domain_rows),
-            strictly_rising=sum(eligible(r) and monotonic(r) for r in domain_rows),
-            selected=[dict(id=r['id'],rule=rule,delta_err=r['delta_err'],A8_minus_A1=r['A'][8]-r['A'][1]) for r,rule in selected_cases])
-    if not args.smoke:panels.append((audit,'audit21_GT_omits_road'))
+    validate_score_rows(scored)
+    manifest=dict(provenance,complete=True,score_images=len(scored),scores_sha256=file_digest(out/'scores.csv'),
+                  scoring_core_checks=source_manifest['scoring_core_checks'] if source_manifest else core_checks)
+    (out/'scores.manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+    print(f"SCORES_SAVED images={len(scored)} path={out/'scores.csv'}",flush=True)
+    # Durable scores always exist before the CPU-only selection phase.
+    panels,selection_summary=select_panels(scored,random_ids,audit,args.smoke)
+    (out/'selection_summary.json').write_text(json.dumps(selection_summary,indent=2)+'\n')
+    lookup={r['id']:r for r in scored}
     print('MASK_SELECTION '+json.dumps(selection_summary),flush=True)
     index=[]
     for image_id,selection in panels:
@@ -284,8 +387,10 @@ def main():
     with (out/'index.csv').open('w',newline='') as f:
         w=csv.DictWriter(f,list(index[0]),lineterminator='\n');w.writeheader();w.writerows(index)
     report=dict(smoke=args.smoke,scored_images=len(scored),panels=len(index),random_ids=sorted(random_ids),
-                audit21_id=audit,checkpoint_sha256=digest(checkpoint),split_sha256=digest(split_path),
+                audit21_id=audit,checkpoint_sha256=provenance['checkpoint_sha256'],split_sha256=provenance['split_sha256'],
                 core_count_checks=core_checks,expected_core_count_checks=8*len(rows),
+                scores_reused=bool(args.from_scores),score_images=len(scored),inferred_images=len(rows),
+                scoring_core_count_checks=manifest['scoring_core_checks'],
                 seconds=time.perf_counter()-start,peak_cuda_bytes=peak_bytes,
                 official_metric_path='EC523_STARTER_DIR/metrics.py (image_counts then summarize)',
                 selection='Random/audit unchanged; selected: GT road/valid >=1%, delta_err extremes and strict A1<A2<A4<A8 max A8-A1; ID tie-break; no fallback',
@@ -298,6 +403,7 @@ def main():
       'Random examples use default_rng(0), four per domain in full mode; random and audit21 samples are not GT-filtered. Selected cases require GT road/valid >=1%; use per-domain two smallest/two largest delta_err=(FP+FN)8-(FP+FN)0, plus the strict A1<A2<A4<A8 case maximizing A8-A1. Missing candidates are reported without relaxed replacements.\n'
       'Audit21 refers to the e0 reviewer case; panels show the final TVS model. The missing-GT statement is a reviewer judgment.\n'
       'Slide copies: runs/figures/slides/masks/JOB_FOLDER; row5=RGB/y0/K1/K4/K8-vs-GT, grid2x3=RGB/GT/y0 then K1/K4/K8-vs-GT.\n'
+      'scores.csv and scores.manifest.json are saved before selection. Reuse with --from-scores into a fresh --out; only chosen masks are inferred again, without rescoring the dataset.\n'
       'Source: configs/val_split_seed0.json; runs/manual_audit/key.csv; A1-i best.pt; TVS_s1 epoch_002.pt; official image_counts/summarize.\n'
       'TVS includes Val-sel training and Val-rep seed selection; these panels are descriptive, not an independent selection result.\n')
     print('FIGURES_MASKS_SMOKE_COMPLETE' if args.smoke else 'FIGURES_MASKS_COMPLETE',flush=True)
