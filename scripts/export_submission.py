@@ -26,12 +26,16 @@ def file_hash(path):
         return hashlib.file_digest(source, 'sha256').hexdigest()
 
 
-def export_weights(refiner_checkpoint, probe_checkpoint, output_dir):
+def export_weights(refiner_checkpoint, probe_checkpoint, output_dir, *, draft_tta="none"):
+    if draft_tta not in ('none','d4'):
+        raise ValueError('Unsupported draft TTA')
     output_dir = Path(output_dir)
     paths = [output_dir/'model.safetensors', output_dir/'baseline.safetensors']
     if any(path.exists() for path in paths):
         raise FileExistsError('Refusing to overwrite an existing inference export')
     saved = torch.load(refiner_checkpoint, map_location='cpu', weights_only=True)
+    if saved['config'].get('detail_head',False) or saved['config'].get('delta_bound') is not None:
+        raise ValueError('Submission export requires no detail head and no delta bound')
     config = {key: saved['config'].get(key, value) for key, value in DEFAULT_CONFIG.items()}
     refiner = refiner_from_config(1024, config)
     refiner.load_state_dict(saved['state_dict'], strict=True)
@@ -59,6 +63,12 @@ def export_weights(refiner_checkpoint, probe_checkpoint, output_dir):
     metadata = [{'config': json.dumps(config, sort_keys=True), 'source_epoch': str(saved['epoch']),
                  'source_seed': str(saved['config']['seed']), 'source_sha256': file_hash(refiner_checkpoint)},
                 head_metadata]
+    if draft_tta == 'd4':
+        for attrs in metadata:
+            attrs['draft_tta'] = draft_tta
+        metadata[0]['training_data'] = 'Train + Val-sel' if saved['config'].get('train_include_valsel') else 'Train only'
+        metadata[0]['epoch_protocol'] = ('fixed epoch '+str(saved['config']['fixed_epoch'])
+                                        if saved['config'].get('train_include_valsel') else 'selected on Val-sel')
     reports = []
     for path, state, model, attributes in zip(paths, states, (refiner, probe), metadata):
         tensors = {name: value.detach().cpu().contiguous() for name, value in state.items()}

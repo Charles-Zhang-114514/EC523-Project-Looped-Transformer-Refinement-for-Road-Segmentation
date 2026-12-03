@@ -1,0 +1,98 @@
+kind,run,gpu,parameters,source_file,source_field,train_seconds,job_seconds,train_GiB,allocated_GPU_hours,K,scope,phase,seconds_per_image,phase_GiB
+parameters,e0_v2,,1193025,results/resources/metrics.json,parameters/0/values; runs/logs/ec523-e0-s0.o8339750:4,,,,,,,,,
+parameters,e1_reset,,1193025,results/resources/metrics.json,parameters/1/values; runs/logs/ec523-e1-s0.o8339753:4,,,,,,,,,
+parameters,e2_nofb,,1193025,results/resources/metrics.json,parameters/2/values; runs/logs/ec523-e2-s0.o8339754:4,,,,,,,,,
+parameters,e3_single,,1193025,results/resources/metrics.json,parameters/3/values; runs/logs/ec523-e3-s0.o8339755:4,,,,,,,,,
+parameters,e4_untied,,3562305,results/resources/metrics.json,parameters/4/values; runs/logs/ec523-e4-s0.o8432874:4,,,,,,,,,
+parameters,e5_noadd,,1193025,results/resources/metrics.json,parameters/5/values; runs/logs/ec523-e5-s0.o8451634:4,,,,,,,,,
+frozen parameters (linear-draft setup),encoder,,303129600,results/resources/metrics.json,frozen_parameters/values/encoder,,,,,,,,,
+frozen parameters (linear-draft setup),probe,,3073,results/resources/metrics.json,frozen_parameters/values/probe,,,,,,,,,
+conv_up draft head parameters,A1-i s0,,656865,results/draft_head/A1-i/metrics.json,trainable_parameters,,,,,,,,,
+training,e0_v2_s0,NVIDIA L40S,,results/resources/metrics.json,training/0,2152.1214886379894,2616.0,6.170773029327393,0.7266666666666667,,,,,
+training,e0_v2_s1,NVIDIA L40S,,results/resources/metrics.json,training/1,2109.297856678022,2602.0,6.170773029327393,0.7227777777777777,,,,,
+training,e0_v2_s2,NVIDIA A40,,results/resources/metrics.json,training/2,3754.6159853551653,4401.0,6.390328407287598,1.2225,,,,,
+training,e0_v2_s0_rerun,NVIDIA L40S,,results/resources/metrics.json,training/3,2081.7228955730243,2487.0,6.170773029327393,0.6908333333333333,,,,,
+training,e1_reset_s0,NVIDIA L40S,,results/resources/metrics.json,training/4,2139.979898028134,2629.0,6.170773029327393,0.7302777777777778,,,,,
+training,e1_reset_s1,NVIDIA A40,,results/resources/metrics.json,training/5,3717.744783304981,4383.0,6.390328407287598,1.2175,,,,,
+training,e1_reset_s2,NVIDIA L40S,,results/resources/metrics.json,training/6,2111.8634097558097,2644.0,6.170773029327393,0.7344444444444445,,,,,
+training,e2_nofb_s0,NVIDIA L40S,,results/resources/metrics.json,training/7,2070.2334271859145,2544.0,6.061398029327393,0.7066666666666667,,,,,
+training,e2_nofb_s1,NVIDIA A40,,results/resources/metrics.json,training/8,3702.883633289952,4373.0,6.280953407287598,1.2147222222222223,,,,,
+training,e2_nofb_s2,NVIDIA A100 80GB PCIe,,results/resources/metrics.json,training/9,2030.8927444599103,2605.0,6.282602787017822,0.7236111111111111,,,,,
+training,e3_single_s0,NVIDIA A100 80GB PCIe,,results/resources/metrics.json,training/10,1341.0272584529012,1863.0,3.0144128799438477,0.5175,,,,,
+training,e3_single_s1,NVIDIA A40,,results/resources/metrics.json,training/11,2404.579315405921,2951.0,3.012763500213623,0.8197222222222222,,,,,
+training,e3_single_s2,NVIDIA L40S,,results/resources/metrics.json,training/12,1408.068239305925,1787.0,2.793208122253418,0.4963888888888889,,,,,
+training,e4_untied_s0,NVIDIA A100 80GB PCIe,,results/resources/metrics.json,training/13,2104.9461265390273,2899.0,6.418456554412842,0.8052777777777778,,,,,
+training,e4_untied_s1,NVIDIA L40S,,results/resources/metrics.json,training/14,2106.142730189138,2560.0,6.197251796722412,0.7111111111111111,,,,,
+training,e4_untied_s2,NVIDIA A40,,results/resources/metrics.json,training/15,3755.7521329870506,4264.0,6.416807174682617,1.1844444444444444,,,,,
+training,e5_noadd_s0,NVIDIA A40,,results/resources/metrics.json,training/16,3745.6138116749935,4379.0,6.390331268310547,1.216388888888889,,,,,
+training,e5_noadd_s1,NVIDIA L40S,,results/resources/metrics.json,training/17,2090.5415637749975,2553.0,6.170775890350342,0.7091666666666666,,,,,
+training,e5_noadd_s2,NVIDIA A100 80GB PCIe,,results/resources/metrics.json,training/18,2243.0027538049617,2832.0,6.3919806480407715,0.7866666666666666,,,,,
+historical inference,e0 v2,NVIDIA A40,,results/resources/metrics.json,inference/0,,,,,1,"two-phase CLI phase wall time including I/O, not pure model latency",encoding,0.14873023432049298,1.3042073249816895
+historical inference,e0 v2,NVIDIA A40,,results/resources/metrics.json,inference/1,,,,,1,"two-phase CLI phase wall time including I/O, not pure model latency",refinement,0.04471035690373089,0.5396952629089355
+historical inference,e0 v2,NVIDIA A40,,results/resources/metrics.json,inference/2,,,,,2,"two-phase CLI phase wall time including I/O, not pure model latency",encoding,0.14356583737821213,1.3042073249816895
+historical inference,e0 v2,NVIDIA A40,,results/resources/metrics.json,inference/3,,,,,2,"two-phase CLI phase wall time including I/O, not pure model latency",refinement,0.054117377255318275,0.5436015129089355
+historical inference,e0 v2,NVIDIA A40,,results/resources/metrics.json,inference/4,,,,,4,"two-phase CLI phase wall time including I/O, not pure model latency",encoding,0.14788486475883397,1.3042073249816895
+historical inference,e0 v2,NVIDIA A40,,results/resources/metrics.json,inference/5,,,,,4,"two-phase CLI phase wall time including I/O, not pure model latency",refinement,0.07912591229273776,0.5436015129089355
+historical inference,e0 v2,NVIDIA A40,,results/resources/metrics.json,inference/6,,,,,8,"two-phase CLI phase wall time including I/O, not pure model latency",encoding,0.14454101059755903,1.3042073249816895
+historical inference,e0 v2,NVIDIA A40,,results/resources/metrics.json,inference/7,,,,,8,"two-phase CLI phase wall time including I/O, not pure model latency",refinement,0.127345212218268,0.5436015129089355
+historical inference,e0 v2,NVIDIA A40,,results/resources/metrics.json,inference/8,,,,,,encoding wall time includes loading and float32 cache I/O,encoding,0.12622711006826462,1.3042073249816895
+historical inference,e0 v2,NVIDIA A40,,results/resources/metrics.json,inference/9,,,,,1,"cumulative synchronized init+steps, excludes encoder/metrics/output writing",refiner,0.01215647978922157,0.5240702629089355
+historical inference,e0 v2,NVIDIA A40,,results/resources/metrics.json,inference/10,,,,,2,"cumulative synchronized init+steps, excludes encoder/metrics/output writing",refiner,0.023510226356846763,0.5279765129089355
+historical inference,e0 v2,NVIDIA A40,,results/resources/metrics.json,inference/11,,,,,4,"cumulative synchronized init+steps, excludes encoder/metrics/output writing",refiner,0.046088598427614744,0.5318827629089355
+historical inference,e0 v2,NVIDIA A40,,results/resources/metrics.json,inference/12,,,,,6,"cumulative synchronized init+steps, excludes encoder/metrics/output writing",refiner,,
+historical inference,e0 v2,NVIDIA A40,,results/resources/metrics.json,inference/13,,,,,8,"cumulative synchronized init+steps, excludes encoder/metrics/output writing",refiner,0.09108610895947165,0.5318827629089355
+wave job,cache,NVIDIA L40S,,results/wave2/refiner/metrics.json,jobs/0,,1486,,0.4127777777777778,,,,,
+wave job,RW_s0,NVIDIA L40S,,results/wave2/refiner/metrics.json,jobs/1,,1240,6.1732177734375,0.34444444444444444,,,,,
+wave job,RW_s1,NVIDIA L40S,,results/wave2/refiner/metrics.json,jobs/2,,1103,6.1732177734375,0.3063888888888889,,,,,
+wave job,RS_s0,NVIDIA L40S,,results/wave2/refiner/metrics.json,jobs/3,,3057,6.1732177734375,0.8491666666666666,,,,,
+wave job,RS_s1,NVIDIA L40S,,results/wave2/refiner/metrics.json,jobs/4,,3173,6.1732177734375,0.8813888888888889,,,,,
+wave job,RS_s2,NVIDIA L40S,,results/wave2/refiner/metrics.json,jobs/5,,3011,6.1732177734375,0.8363888888888888,,,,,
+wave job,RW_s2,NVIDIA L40S,,results/wave2/refiner/metrics.json,jobs/6,,1149,6.1732177734375,0.31916666666666665,,,,,
+wave job,RS_D4_s0,NVIDIA L40S,,results/wave3/refiner_d4/metrics.json,jobs/0,,3587,6.219810485839844,0.9963888888888889,,,,,
+wave job,RS_D4_s1,NVIDIA L40S,,results/wave3/refiner_d4/metrics.json,jobs/1,,3572,6.219810485839844,0.9922222222222222,,,,,
+wave job,RS_D4_s2,NVIDIA L40S,,results/wave3/refiner_d4/metrics.json,jobs/2,,3422,6.219810485839844,0.9505555555555556,,,,,
+wave job,RW_D4_s0,NVIDIA L40S,,results/wave3/refiner_d4/metrics.json,jobs/3,,1503,6.219810485839844,0.4175,,,,,
+wave job,RW_D4_s1,NVIDIA L40S,,results/wave3/refiner_d4/metrics.json,jobs/4,,1498,6.219810485839844,0.4161111111111111,,,,,
+wave job,RW_D4_s2,NVIDIA L40S,,results/wave3/refiner_d4/metrics.json,jobs/5,,1507,6.219810485839844,0.4186111111111111,,,,,
+wave job,DR_S_s0,NVIDIA L40S,,results/wave4/detail_head/metrics.json,jobs/0,,3568,7.4622483253479,0.9911111111111112,,,,,
+wave job,DR_S_s1,NVIDIA L40S,,results/wave4/detail_head/metrics.json,jobs/1,,4574,7.4622483253479,1.2705555555555557,,,,,
+wave job,DR_S_s2,NVIDIA L40S,,results/wave4/detail_head/metrics.json,jobs/2,,3639,7.4622483253479,1.0108333333333333,,,,,
+wave job,DR_W_s0,NVIDIA L40S,,results/wave4/detail_head/metrics.json,jobs/3,,1578,7.4621262550354,0.43833333333333335,,,,,
+wave job,DR_W_s1,NVIDIA L40S,,results/wave4/detail_head/metrics.json,jobs/4,,1473,7.4622483253479,0.4091666666666667,,,,,
+wave job,DR_W_s2,NVIDIA L40S,,results/wave4/detail_head/metrics.json,jobs/5,,1505,7.4622483253479,0.41805555555555557,,,,,
+wave job,CD_s0,NVIDIA L40S,,results/wave5/cd_bs/metrics.json,jobs/0,,3653.0,6.219810485839844,1.0147222222222223,,,,,
+wave job,CD_s1,NVIDIA L40S,,results/wave5/cd_bs/metrics.json,jobs/1,,3544.0,6.219810485839844,0.9844444444444445,,,,,
+wave job,CD_s2,NVIDIA L40S,,results/wave5/cd_bs/metrics.json,jobs/2,,3653.0,6.219810485839844,1.0147222222222223,,,,,
+wave job,BS_s0,NVIDIA L40S,,results/wave5/cd_bs/metrics.json,jobs/3,,3652.0,6.266687393188477,1.0144444444444445,,,,,
+wave job,BS_s1,NVIDIA L40S,,results/wave5/cd_bs/metrics.json,jobs/4,,3411.0,6.266687393188477,0.9475,,,,,
+wave job,BS_s2,NVIDIA L40S,,results/wave5/cd_bs/metrics.json,jobs/5,,3540.0,6.266687393188477,0.9833333333333333,,,,,
+wave job,HO_s0,NVIDIA L40S,,results/wave5/holdout/metrics.json,jobs/0,,3509.0,6.219810485839844,0.9747222222222223,,,,,
+wave job,P8_s0,NVIDIA L40S,,results/wave6/metrics.json,jobs/0,,3575.0,6.219810485839844,0.9930555555555556,,,,,
+wave job,P8_s1,NVIDIA L40S,,results/wave6/metrics.json,jobs/1,,3574.0,6.219810485839844,0.9927777777777778,,,,,
+wave job,P8_s2,NVIDIA L40S,,results/wave6/metrics.json,jobs/2,,3546.0,6.219810485839844,0.985,,,,,
+wave job,W_s0,NVIDIA L40S,,results/wave6/metrics.json,jobs/3,,1553.0,6.219810485839844,0.4313888888888889,,,,,
+wave job,W_s1,NVIDIA L40S,,results/wave6/metrics.json,jobs/4,,1572.0,6.219810485839844,0.43666666666666665,,,,,
+wave job,W_s2,NVIDIA L40S,,results/wave6/metrics.json,jobs/5,,1504.0,6.219810485839844,0.4177777777777778,,,,,
+wave job,TVS_s0,NVIDIA L40S,,results/wave6/metrics.json,jobs/6,,4276.0,6.219810485839844,1.1877777777777778,,,,,
+wave job,TVS_s1,NVIDIA L40S,,results/wave6/metrics.json,jobs/7,,4278.0,6.219810485839844,1.1883333333333332,,,,,
+wave job,TVS_s2,NVIDIA L40S,,results/wave6/metrics.json,jobs/8,,4541.0,6.219810485839844,1.261388888888889,,,,,
+submission acceptance,tvs clean_k1,NVIDIA L40S,1193025,runs/submission_tta_acceptance/tvs/8894869/metrics.json,runs/clean_k1/run/phases/encoding,,,,,1,phase wall time incl. model loading and I/O; clean K4 has traces,encoding,0.4511319342432864,2.152292251586914
+submission acceptance,tvs clean_k1,NVIDIA L40S,1193025,runs/submission_tta_acceptance/tvs/8894869/metrics.json,runs/clean_k1/run/phases/refinement,,,,,1,phase wall time incl. model loading and I/O; clean K4 has traces,refinement,0.028417136963928457,0.542140007019043
+submission acceptance,tvs clean_k2,NVIDIA L40S,1193025,runs/submission_tta_acceptance/tvs/8894869/metrics.json,runs/clean_k2/run/phases/encoding,,,,,2,phase wall time incl. model loading and I/O; clean K4 has traces,encoding,0.4517678024384007,2.152292251586914
+submission acceptance,tvs clean_k2,NVIDIA L40S,1193025,runs/submission_tta_acceptance/tvs/8894869/metrics.json,runs/clean_k2/run/phases/refinement,,,,,2,phase wall time incl. model loading and I/O; clean K4 has traces,refinement,0.03537780183237074,0.546046257019043
+submission acceptance,tvs clean_k4,NVIDIA L40S,1193025,runs/submission_tta_acceptance/tvs/8894869/metrics.json,runs/clean_k4/run/phases/encoding,,,,,4,phase wall time incl. model loading and I/O; clean K4 has traces,encoding,0.45183208528866026,2.152292251586914
+submission acceptance,tvs clean_k4,NVIDIA L40S,1193025,runs/submission_tta_acceptance/tvs/8894869/metrics.json,runs/clean_k4/run/phases/refinement,,,,,4,phase wall time incl. model loading and I/O; clean K4 has traces,refinement,0.06152858339042876,0.546046257019043
+submission acceptance,tvs clean_k8,NVIDIA L40S,1193025,runs/submission_tta_acceptance/tvs/8894869/metrics.json,runs/clean_k8/run/phases/encoding,,,,,8,phase wall time incl. model loading and I/O; clean K4 has traces,encoding,0.4500584349221383,2.152292251586914
+submission acceptance,tvs clean_k8,NVIDIA L40S,1193025,runs/submission_tta_acceptance/tvs/8894869/metrics.json,runs/clean_k8/run/phases/refinement,,,,,8,phase wall time incl. model loading and I/O; clean K4 has traces,refinement,0.06989115128719037,0.546046257019043
+submission acceptance,tvs stress_k4,NVIDIA L40S,1193025,runs/submission_tta_acceptance/tvs/8894869/metrics.json,runs/stress_k4/run/phases/encoding,,,,,4,phase wall time incl. model loading and I/O; clean K4 has traces,encoding,0.4495114446586468,2.152292251586914
+submission acceptance,tvs stress_k4,NVIDIA L40S,1193025,runs/submission_tta_acceptance/tvs/8894869/metrics.json,runs/stress_k4/run/phases/refinement,,,,,4,phase wall time incl. model loading and I/O; clean K4 has traces,refinement,0.04590681863701756,0.546046257019043
+submission acceptance,cd clean_k1,NVIDIA L40S,1193025,runs/submission_tta_acceptance/cd/8894870/metrics.json,runs/clean_k1/run/phases/encoding,,,,,1,phase wall time incl. model loading and I/O; clean K4 has traces,encoding,0.4496737454237987,2.152292251586914
+submission acceptance,cd clean_k1,NVIDIA L40S,1193025,runs/submission_tta_acceptance/cd/8894870/metrics.json,runs/clean_k1/run/phases/refinement,,,,,1,phase wall time incl. model loading and I/O; clean K4 has traces,refinement,0.02791310319264662,0.542140007019043
+submission acceptance,cd clean_k2,NVIDIA L40S,1193025,runs/submission_tta_acceptance/cd/8894870/metrics.json,runs/clean_k2/run/phases/encoding,,,,,2,phase wall time incl. model loading and I/O; clean K4 has traces,encoding,0.4497910876023656,2.152292251586914
+submission acceptance,cd clean_k2,NVIDIA L40S,1193025,runs/submission_tta_acceptance/cd/8894870/metrics.json,runs/clean_k2/run/phases/refinement,,,,,2,phase wall time incl. model loading and I/O; clean K4 has traces,refinement,0.03394719079416733,0.546046257019043
+submission acceptance,cd clean_k4,NVIDIA L40S,1193025,runs/submission_tta_acceptance/cd/8894870/metrics.json,runs/clean_k4/run/phases/encoding,,,,,4,phase wall time incl. model loading and I/O; clean K4 has traces,encoding,0.4503548860263768,2.152292251586914
+submission acceptance,cd clean_k4,NVIDIA L40S,1193025,runs/submission_tta_acceptance/cd/8894870/metrics.json,runs/clean_k4/run/phases/refinement,,,,,4,phase wall time incl. model loading and I/O; clean K4 has traces,refinement,0.09521305667775652,0.546046257019043
+submission acceptance,cd clean_k8,NVIDIA L40S,1193025,runs/submission_tta_acceptance/cd/8894870/metrics.json,runs/clean_k8/run/phases/encoding,,,,,8,phase wall time incl. model loading and I/O; clean K4 has traces,encoding,0.4484875432026543,2.152292251586914
+submission acceptance,cd clean_k8,NVIDIA L40S,1193025,runs/submission_tta_acceptance/cd/8894870/metrics.json,runs/clean_k8/run/phases/refinement,,,,,8,phase wall time incl. model loading and I/O; clean K4 has traces,refinement,0.06984846713272352,0.546046257019043
+submission acceptance,cd stress_k4,NVIDIA L40S,1193025,runs/submission_tta_acceptance/cd/8894870/metrics.json,runs/stress_k4/run/phases/encoding,,,,,4,phase wall time incl. model loading and I/O; clean K4 has traces,encoding,0.44920655624037553,2.152292251586914
+submission acceptance,cd stress_k4,NVIDIA L40S,1193025,runs/submission_tta_acceptance/cd/8894870/metrics.json,runs/stress_k4/run/phases/refinement,,,,,4,phase wall time incl. model loading and I/O; clean K4 has traces,refinement,0.046406631845622576,0.546046257019043

@@ -1,0 +1,61 @@
+split,domain,epoch,L,source_file,source_field
+Held-out Train,Overall,1,0.5566819539694784,results/wave5/holdout/metrics.json,run/holdout_curve/0/L_by_domain/Overall
+Held-out Train,Urban,1,0.5501181496830752,results/wave5/holdout/metrics.json,run/holdout_curve/0/L_by_domain/Urban
+Held-out Train,Rural,1,0.562761451772747,results/wave5/holdout/metrics.json,run/holdout_curve/0/L_by_domain/Rural
+Held-out Train,Overall,2,0.5577721751679059,results/wave5/holdout/metrics.json,run/holdout_curve/1/L_by_domain/Overall
+Held-out Train,Urban,2,0.5507091098668769,results/wave5/holdout/metrics.json,run/holdout_curve/1/L_by_domain/Urban
+Held-out Train,Rural,2,0.5652052470279345,results/wave5/holdout/metrics.json,run/holdout_curve/1/L_by_domain/Rural
+Held-out Train,Overall,3,0.5574143176553441,results/wave5/holdout/metrics.json,run/holdout_curve/2/L_by_domain/Overall
+Held-out Train,Urban,3,0.5524025819325633,results/wave5/holdout/metrics.json,run/holdout_curve/2/L_by_domain/Urban
+Held-out Train,Rural,3,0.5585396534669973,results/wave5/holdout/metrics.json,run/holdout_curve/2/L_by_domain/Rural
+Held-out Train,Overall,4,0.5585094952724794,results/wave5/holdout/metrics.json,run/holdout_curve/3/L_by_domain/Overall
+Held-out Train,Urban,4,0.5527556115523471,results/wave5/holdout/metrics.json,run/holdout_curve/3/L_by_domain/Urban
+Held-out Train,Rural,4,0.5617853349907102,results/wave5/holdout/metrics.json,run/holdout_curve/3/L_by_domain/Rural
+Held-out Train,Overall,5,0.5653533671607396,results/wave5/holdout/metrics.json,run/holdout_curve/4/L_by_domain/Overall
+Held-out Train,Urban,5,0.5631350816354329,results/wave5/holdout/metrics.json,run/holdout_curve/4/L_by_domain/Urban
+Held-out Train,Rural,5,0.5575957934654979,results/wave5/holdout/metrics.json,run/holdout_curve/4/L_by_domain/Rural
+Held-out Train,Overall,6,0.564101517018493,results/wave5/holdout/metrics.json,run/holdout_curve/5/L_by_domain/Overall
+Held-out Train,Urban,6,0.5629246359391935,results/wave5/holdout/metrics.json,run/holdout_curve/5/L_by_domain/Urban
+Held-out Train,Rural,6,0.5534272557945027,results/wave5/holdout/metrics.json,run/holdout_curve/5/L_by_domain/Rural
+Held-out Train,Overall,7,0.567667330446936,results/wave5/holdout/metrics.json,run/holdout_curve/6/L_by_domain/Overall
+Held-out Train,Urban,7,0.5632595760681869,results/wave5/holdout/metrics.json,run/holdout_curve/6/L_by_domain/Urban
+Held-out Train,Rural,7,0.5661565961479867,results/wave5/holdout/metrics.json,run/holdout_curve/6/L_by_domain/Rural
+Held-out Train,Overall,8,0.5604543310852572,results/wave5/holdout/metrics.json,run/holdout_curve/7/L_by_domain/Overall
+Held-out Train,Urban,8,0.5573431229778277,results/wave5/holdout/metrics.json,run/holdout_curve/7/L_by_domain/Urban
+Held-out Train,Rural,8,0.5555662033453876,results/wave5/holdout/metrics.json,run/holdout_curve/7/L_by_domain/Rural
+Held-out Train,Overall,9,0.5580340475564379,results/wave5/holdout/metrics.json,run/holdout_curve/8/L_by_domain/Overall
+Held-out Train,Urban,9,0.556168460907955,results/wave5/holdout/metrics.json,run/holdout_curve/8/L_by_domain/Urban
+Held-out Train,Rural,9,0.5497360921353648,results/wave5/holdout/metrics.json,run/holdout_curve/8/L_by_domain/Rural
+Held-out Train,Overall,10,0.5613463339831576,results/wave5/holdout/metrics.json,run/holdout_curve/9/L_by_domain/Overall
+Held-out Train,Urban,10,0.5590717339494313,results/wave5/holdout/metrics.json,run/holdout_curve/9/L_by_domain/Urban
+Held-out Train,Rural,10,0.5541190178455533,results/wave5/holdout/metrics.json,run/holdout_curve/9/L_by_domain/Rural
+Val-sel,Overall,1,0.5480623797187926,results/wave5/holdout/metrics.json,run/selection_curve/0/L_by_domain/Overall
+Val-sel,Urban,1,0.5602442993625324,results/wave5/holdout/metrics.json,run/selection_curve/0/L_by_domain/Urban
+Val-sel,Rural,1,0.5230033837332695,results/wave5/holdout/metrics.json,run/selection_curve/0/L_by_domain/Rural
+Val-sel,Overall,2,0.5453705024038711,results/wave5/holdout/metrics.json,run/selection_curve/1/L_by_domain/Overall
+Val-sel,Urban,2,0.5578542181107773,results/wave5/holdout/metrics.json,run/selection_curve/1/L_by_domain/Urban
+Val-sel,Rural,2,0.5197401729188413,results/wave5/holdout/metrics.json,run/selection_curve/1/L_by_domain/Rural
+Val-sel,Overall,3,0.5455846411725517,results/wave5/holdout/metrics.json,run/selection_curve/2/L_by_domain/Overall
+Val-sel,Urban,3,0.5587423237147648,results/wave5/holdout/metrics.json,run/selection_curve/2/L_by_domain/Urban
+Val-sel,Rural,3,0.5187472790991536,results/wave5/holdout/metrics.json,run/selection_curve/2/L_by_domain/Rural
+Val-sel,Overall,4,0.5434164521070357,results/wave5/holdout/metrics.json,run/selection_curve/3/L_by_domain/Overall
+Val-sel,Urban,4,0.5568501453706496,results/wave5/holdout/metrics.json,run/selection_curve/3/L_by_domain/Urban
+Val-sel,Rural,4,0.5160442458024754,results/wave5/holdout/metrics.json,run/selection_curve/3/L_by_domain/Rural
+Val-sel,Overall,5,0.5350319350399803,results/wave5/holdout/metrics.json,run/selection_curve/4/L_by_domain/Overall
+Val-sel,Urban,5,0.5534034295512543,results/wave5/holdout/metrics.json,run/selection_curve/4/L_by_domain/Urban
+Val-sel,Rural,5,0.49914959101195094,results/wave5/holdout/metrics.json,run/selection_curve/4/L_by_domain/Rural
+Val-sel,Overall,6,0.5348959426001485,results/wave5/holdout/metrics.json,run/selection_curve/5/L_by_domain/Overall
+Val-sel,Urban,6,0.5527853701016401,results/wave5/holdout/metrics.json,run/selection_curve/5/L_by_domain/Urban
+Val-sel,Rural,6,0.49971903579262533,results/wave5/holdout/metrics.json,run/selection_curve/5/L_by_domain/Rural
+Val-sel,Overall,7,0.5296229817600709,results/wave5/holdout/metrics.json,run/selection_curve/6/L_by_domain/Overall
+Val-sel,Urban,7,0.5497335446538734,results/wave5/holdout/metrics.json,run/selection_curve/6/L_by_domain/Urban
+Val-sel,Rural,7,0.4900252508476203,results/wave5/holdout/metrics.json,run/selection_curve/6/L_by_domain/Rural
+Val-sel,Overall,8,0.5232423817377965,results/wave5/holdout/metrics.json,run/selection_curve/7/L_by_domain/Overall
+Val-sel,Urban,8,0.5420649133472537,results/wave5/holdout/metrics.json,run/selection_curve/7/L_by_domain/Urban
+Val-sel,Rural,8,0.4854379663022097,results/wave5/holdout/metrics.json,run/selection_curve/7/L_by_domain/Rural
+Val-sel,Overall,9,0.5221181231842469,results/wave5/holdout/metrics.json,run/selection_curve/8/L_by_domain/Overall
+Val-sel,Urban,9,0.5393856041335033,results/wave5/holdout/metrics.json,run/selection_curve/8/L_by_domain/Urban
+Val-sel,Rural,9,0.487217204113926,results/wave5/holdout/metrics.json,run/selection_curve/8/L_by_domain/Rural
+Val-sel,Overall,10,0.5226498708158311,results/wave5/holdout/metrics.json,run/selection_curve/9/L_by_domain/Overall
+Val-sel,Urban,10,0.5414807602452424,results/wave5/holdout/metrics.json,run/selection_curve/9/L_by_domain/Urban
+Val-sel,Rural,10,0.48494184132961504,results/wave5/holdout/metrics.json,run/selection_curve/9/L_by_domain/Rural

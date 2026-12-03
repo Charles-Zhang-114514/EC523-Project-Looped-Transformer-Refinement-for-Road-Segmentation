@@ -1,0 +1,181 @@
+config,domain,K,metric,value,source_file,source_field
+E0,Overall,0,quality,0.5438116975963314,results/draft_head_v3/metrics.json,tta_comparisons/3/d4/quality
+E0,Overall,0,road_iou,0.6293406475103689,results/draft_head_v3/metrics.json,tta_comparisons/3/d4/road_iou
+E0,Overall,0,cldice,0.7012979697793609,results/draft_head_v3/metrics.json,tta_comparisons/3/d4/cldice
+E0,Overall,0,boundary_iou,0.0937599145366937,results/draft_head_v3/metrics.json,tta_comparisons/3/d4/boundary_iou
+E0,Overall,1,quality,0.5455332605452781,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Overall/1/quality
+E0,Overall,1,road_iou,0.6325699595779621,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Overall/1/road_iou
+E0,Overall,1,cldice,0.701023991247529,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Overall/1/cldice
+E0,Overall,1,boundary_iou,0.0947054169101911,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Overall/1/boundary_iou
+E0,Overall,2,quality,0.5468595890624506,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Overall/2/quality
+E0,Overall,2,road_iou,0.6351847772771064,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Overall/2/road_iou
+E0,Overall,2,cldice,0.7006304831429582,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Overall/2/cldice
+E0,Overall,2,boundary_iou,0.09539027740504949,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Overall/2/boundary_iou
+E0,Overall,4,quality,0.5477614476838738,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Overall/4/quality
+E0,Overall,4,road_iou,0.6379340265432353,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Overall/4/road_iou
+E0,Overall,4,cldice,0.6988184839152519,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Overall/4/cldice
+E0,Overall,4,boundary_iou,0.09574444618840312,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Overall/4/boundary_iou
+E0,Overall,8,quality,0.5452219789672252,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Overall/8/quality
+E0,Overall,8,road_iou,0.6355906880457636,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Overall/8/road_iou
+E0,Overall,8,cldice,0.6949431523342393,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Overall/8/cldice
+E0,Overall,8,boundary_iou,0.09471844622035791,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Overall/8/boundary_iou
+E0,Urban,0,quality,0.570302433151091,results/draft_head_v3/metrics.json,tta_comparisons/4/d4/quality
+E0,Urban,0,road_iou,0.6717892766523061,results/draft_head_v3/metrics.json,tta_comparisons/4/d4/road_iou
+E0,Urban,0,cldice,0.7241763837922114,results/draft_head_v3/metrics.json,tta_comparisons/4/d4/cldice
+E0,Urban,0,boundary_iou,0.08577439843637259,results/draft_head_v3/metrics.json,tta_comparisons/4/d4/boundary_iou
+E0,Urban,1,quality,0.5737737213310076,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Urban/1/quality
+E0,Urban,1,road_iou,0.6767596563701479,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Urban/1/road_iou
+E0,Urban,1,cldice,0.7265425406880038,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Urban/1/cldice
+E0,Urban,1,boundary_iou,0.08715565469766207,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Urban/1/boundary_iou
+E0,Urban,2,quality,0.5767702313450742,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Urban/2/quality
+E0,Urban,2,road_iou,0.6809969700553415,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Urban/2/road_iou
+E0,Urban,2,cldice,0.728770749714494,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Urban/2/cldice
+E0,Urban,2,boundary_iou,0.08820260701527628,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Urban/2/boundary_iou
+E0,Urban,4,quality,0.5806425309862053,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Urban/4/quality
+E0,Urban,4,road_iou,0.6863721749772823,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Urban/4/road_iou
+E0,Urban,4,cldice,0.7321703622108171,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Urban/4/cldice
+E0,Urban,4,boundary_iou,0.08902667417159482,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Urban/4/boundary_iou
+E0,Urban,8,quality,0.5829032933740943,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Urban/8/quality
+E0,Urban,8,road_iou,0.6869543694040674,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Urban/8/road_iou
+E0,Urban,8,cldice,0.7383245786866067,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Urban/8/cldice
+E0,Urban,8,boundary_iou,0.08964367533039319,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Urban/8/boundary_iou
+E0,Rural,0,quality,0.49208795349058826,results/draft_head_v3/metrics.json,tta_comparisons/5/d4/quality
+E0,Rural,0,road_iou,0.5392948966692774,results/draft_head_v3/metrics.json,tta_comparisons/5/d4/road_iou
+E0,Rural,0,cldice,0.6725485985402282,results/draft_head_v3/metrics.json,tta_comparisons/5/d4/cldice
+E0,Rural,0,boundary_iou,0.10337962796940559,results/draft_head_v3/metrics.json,tta_comparisons/5/d4/boundary_iou
+E0,Rural,1,quality,0.49115371420027265,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Rural/1/quality
+E0,Rural,1,road_iou,0.5393612917976784,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Rural/1/road_iou
+E0,Rural,1,cldice,0.6690637542982137,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Rural/1/cldice
+E0,Rural,1,boundary_iou,0.10376971005984681,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Rural/1/boundary_iou
+E0,Rural,2,quality,0.48999260730191324,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Rural/2/quality
+E0,Rural,2,road_iou,0.5390685708288384,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Rural/2/road_iou
+E0,Rural,2,cldice,0.6655272056268698,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Rural/2/cldice
+E0,Rural,2,boundary_iou,0.10400080099716538,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Rural/2/boundary_iou
+E0,Rural,4,quality,0.4865567789216282,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Rural/4/quality
+E0,Rural,4,road_iou,0.5371987639135847,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Rural/4/road_iou
+E0,Rural,4,cldice,0.657337471824814,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Rural/4/cldice
+E0,Rural,4,boundary_iou,0.10378077708695842,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Rural/4/boundary_iou
+E0,Rural,8,quality,0.4776424319710767,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Rural/8/quality
+E0,Rural,8,road_iou,0.5300214119566119,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Rural/8/road_iou
+E0,Rural,8,cldice,0.6415890743493124,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Rural/8/cldice
+E0,Rural,8,boundary_iou,0.10077501843988508,results/wave3/s5/metrics.json,modes/E0/evaluation_groups/Rural/8/boundary_iou
+CD s0,Overall,0,quality,0.5438116975963314,results/draft_head_v3/metrics.json,tta_comparisons/3/d4/quality
+CD s0,Overall,0,road_iou,0.6293406475103689,results/draft_head_v3/metrics.json,tta_comparisons/3/d4/road_iou
+CD s0,Overall,0,cldice,0.7012979697793609,results/draft_head_v3/metrics.json,tta_comparisons/3/d4/cldice
+CD s0,Overall,0,boundary_iou,0.0937599145366937,results/draft_head_v3/metrics.json,tta_comparisons/3/d4/boundary_iou
+CD s0,Overall,1,quality,0.5472276313566019,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Overall/1/quality
+CD s0,Overall,1,road_iou,0.6341740139200351,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Overall/1/road_iou
+CD s0,Overall,1,cldice,0.7029476703743351,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Overall/1/cldice
+CD s0,Overall,1,boundary_iou,0.09628161642141939,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Overall/1/boundary_iou
+CD s0,Overall,2,quality,0.5492511730375381,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Overall/2/quality
+CD s0,Overall,2,road_iou,0.6368772639563297,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Overall/2/road_iou
+CD s0,Overall,2,cldice,0.7040841011283319,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Overall/2/cldice
+CD s0,Overall,2,boundary_iou,0.09793655360436858,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Overall/2/boundary_iou
+CD s0,Overall,4,quality,0.5514647973839807,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Overall/4/quality
+CD s0,Overall,4,road_iou,0.6384008630051002,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Overall/4/road_iou
+CD s0,Overall,4,cldice,0.7074569923393558,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Overall/4/cldice
+CD s0,Overall,4,boundary_iou,0.10013634089811929,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Overall/4/boundary_iou
+CD s0,Overall,8,quality,0.5504278940889031,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Overall/8/quality
+CD s0,Overall,8,road_iou,0.6322502227157112,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Overall/8/road_iou
+CD s0,Overall,8,cldice,0.7124261934005488,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Overall/8/cldice
+CD s0,Overall,8,boundary_iou,0.10287462355441444,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Overall/8/boundary_iou
+CD s0,Urban,0,quality,0.570302433151091,results/draft_head_v3/metrics.json,tta_comparisons/4/d4/quality
+CD s0,Urban,0,road_iou,0.6717892766523061,results/draft_head_v3/metrics.json,tta_comparisons/4/d4/road_iou
+CD s0,Urban,0,cldice,0.7241763837922114,results/draft_head_v3/metrics.json,tta_comparisons/4/d4/cldice
+CD s0,Urban,0,boundary_iou,0.08577439843637259,results/draft_head_v3/metrics.json,tta_comparisons/4/d4/boundary_iou
+CD s0,Urban,1,quality,0.574663796292818,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Urban/1/quality
+CD s0,Urban,1,road_iou,0.6781661715916772,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Urban/1/road_iou
+CD s0,Urban,1,cldice,0.7264688696165742,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Urban/1/cldice
+CD s0,Urban,1,boundary_iou,0.088200248060036,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Urban/1/boundary_iou
+CD s0,Urban,2,quality,0.5768751655697439,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Urban/2/quality
+CD s0,Urban,2,road_iou,0.6815223432514982,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Urban/2/road_iou
+CD s0,Urban,2,cldice,0.7273656331070523,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Urban/2/cldice
+CD s0,Urban,2,boundary_iou,0.08952152005939576,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Urban/2/boundary_iou
+CD s0,Urban,4,quality,0.5787821286956792,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Urban/4/quality
+CD s0,Urban,4,road_iou,0.6827991054491652,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Urban/4/road_iou
+CD s0,Urban,4,cldice,0.7310079511650468,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Urban/4/cldice
+CD s0,Urban,4,boundary_iou,0.09040095310791282,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Urban/4/boundary_iou
+CD s0,Urban,8,quality,0.575089422893708,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Urban/8/quality
+CD s0,Urban,8,road_iou,0.6729345432880556,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Urban/8/road_iou
+CD s0,Urban,8,cldice,0.7350466903503129,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Urban/8/cldice
+CD s0,Urban,8,boundary_iou,0.09054072072293216,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Urban/8/boundary_iou
+CD s0,Rural,0,quality,0.49208795349058826,results/draft_head_v3/metrics.json,tta_comparisons/5/d4/quality
+CD s0,Rural,0,road_iou,0.5392948966692774,results/draft_head_v3/metrics.json,tta_comparisons/5/d4/road_iou
+CD s0,Rural,0,cldice,0.6725485985402282,results/draft_head_v3/metrics.json,tta_comparisons/5/d4/cldice
+CD s0,Rural,0,boundary_iou,0.10337962796940559,results/draft_head_v3/metrics.json,tta_comparisons/5/d4/boundary_iou
+CD s0,Rural,1,quality,0.494367268446246,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Rural/1/quality
+CD s0,Rural,1,road_iou,0.5419580146981301,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Rural/1/road_iou
+CD s0,Rural,1,cldice,0.6740041110227845,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Rural/1/cldice
+CD s0,Rural,1,boundary_iou,0.10593513895172818,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Rural/1/boundary_iou
+CD s0,Rural,2,quality,0.4964583852029813,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Rural/2/quality
+CD s0,Rural,2,road_iou,0.5441244386430342,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Rural/2/road_iou
+CD s0,Rural,2,cldice,0.6760327662184745,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Rural/2/cldice
+CD s0,Rural,2,boundary_iou,0.10793168007960917,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Rural/2/boundary_iou
+CD s0,Rural,4,quality,0.500082436058444,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Rural/4/quality
+CD s0,Rural,4,road_iou,0.5473697506123398,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Rural/4/road_iou
+CD s0,Rural,4,cldice,0.6802453323700379,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Rural/4/cldice
+CD s0,Rural,4,boundary_iou,0.1116198052063137,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Rural/4/boundary_iou
+CD s0,Rural,8,quality,0.5049595418319146,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Rural/8/quality
+CD s0,Rural,8,road_iou,0.5503264282111076,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Rural/8/road_iou
+CD s0,Rural,8,cldice,0.6878361246986877,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Rural/8/cldice
+CD s0,Rural,8,boundary_iou,0.11722745158377268,results/wave5/cd_bs/metrics.json,runs/CD_s0/evaluation_groups/Rural/8/boundary_iou
+TVS s1,Overall,0,quality,0.5438116975963314,results/draft_head_v3/metrics.json,tta_comparisons/3/d4/quality
+TVS s1,Overall,0,road_iou,0.6293406475103689,results/draft_head_v3/metrics.json,tta_comparisons/3/d4/road_iou
+TVS s1,Overall,0,cldice,0.7012979697793609,results/draft_head_v3/metrics.json,tta_comparisons/3/d4/cldice
+TVS s1,Overall,0,boundary_iou,0.0937599145366937,results/draft_head_v3/metrics.json,tta_comparisons/3/d4/boundary_iou
+TVS s1,Overall,1,quality,0.5535299801036043,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Overall/1/quality
+TVS s1,Overall,1,road_iou,0.6320644986363747,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Overall/1/road_iou
+TVS s1,Overall,1,cldice,0.7219662731486093,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Overall/1/cldice
+TVS s1,Overall,1,boundary_iou,0.10453924420417098,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Overall/1/boundary_iou
+TVS s1,Overall,2,quality,0.5559214071674617,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Overall/2/quality
+TVS s1,Overall,2,road_iou,0.6357010336969261,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Overall/2/road_iou
+TVS s1,Overall,2,cldice,0.7231006086688508,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Overall/2/cldice
+TVS s1,Overall,2,boundary_iou,0.10570353859171726,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Overall/2/boundary_iou
+TVS s1,Overall,4,quality,0.5600205321074748,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Overall/4/quality
+TVS s1,Overall,4,road_iou,0.6419373623389555,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Overall/4/road_iou
+TVS s1,Overall,4,cldice,0.7246384103598854,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Overall/4/cldice
+TVS s1,Overall,4,boundary_iou,0.10830163915015714,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Overall/4/boundary_iou
+TVS s1,Overall,8,quality,0.5650773064254156,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Overall/8/quality
+TVS s1,Overall,8,road_iou,0.6504669956565001,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Overall/8/road_iou
+TVS s1,Overall,8,cldice,0.7248707717802423,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Overall/8/cldice
+TVS s1,Overall,8,boundary_iou,0.11191288531546463,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Overall/8/boundary_iou
+TVS s1,Urban,0,quality,0.570302433151091,results/draft_head_v3/metrics.json,tta_comparisons/4/d4/quality
+TVS s1,Urban,0,road_iou,0.6717892766523061,results/draft_head_v3/metrics.json,tta_comparisons/4/d4/road_iou
+TVS s1,Urban,0,cldice,0.7241763837922114,results/draft_head_v3/metrics.json,tta_comparisons/4/d4/cldice
+TVS s1,Urban,0,boundary_iou,0.08577439843637259,results/draft_head_v3/metrics.json,tta_comparisons/4/d4/boundary_iou
+TVS s1,Urban,1,quality,0.5714356362250045,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Urban/1/quality
+TVS s1,Urban,1,road_iou,0.6708691915097146,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Urban/1/road_iou
+TVS s1,Urban,1,cldice,0.7276137240591152,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Urban/1/cldice
+TVS s1,Urban,1,boundary_iou,0.08858461626206374,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Urban/1/boundary_iou
+TVS s1,Urban,2,quality,0.5743910882668111,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Urban/2/quality
+TVS s1,Urban,2,road_iou,0.6748942581538112,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Urban/2/road_iou
+TVS s1,Urban,2,cldice,0.7298479364906201,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Urban/2/cldice
+TVS s1,Urban,2,boundary_iou,0.0899478912135969,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Urban/2/boundary_iou
+TVS s1,Urban,4,quality,0.5806567463027219,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Urban/4/quality
+TVS s1,Urban,4,road_iou,0.6830907289547721,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Urban/4/road_iou
+TVS s1,Urban,4,cldice,0.7349746052955828,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Urban/4/cldice
+TVS s1,Urban,4,boundary_iou,0.09309500118330528,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Urban/4/boundary_iou
+TVS s1,Urban,8,quality,0.5906381245085931,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Urban/8/quality
+TVS s1,Urban,8,road_iou,0.6951266073574878,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Urban/8/road_iou
+TVS s1,Urban,8,cldice,0.7452240365819159,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Urban/8/cldice
+TVS s1,Urban,8,boundary_iou,0.09753804927637227,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Urban/8/boundary_iou
+TVS s1,Rural,0,quality,0.49208795349058826,results/draft_head_v3/metrics.json,tta_comparisons/5/d4/quality
+TVS s1,Rural,0,road_iou,0.5392948966692774,results/draft_head_v3/metrics.json,tta_comparisons/5/d4/road_iou
+TVS s1,Rural,0,cldice,0.6725485985402282,results/draft_head_v3/metrics.json,tta_comparisons/5/d4/cldice
+TVS s1,Rural,0,boundary_iou,0.10337962796940559,results/draft_head_v3/metrics.json,tta_comparisons/5/d4/boundary_iou
+TVS s1,Rural,1,quality,0.5168091118021085,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Rural/1/quality
+TVS s1,Rural,1,road_iou,0.5552163269796738,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Rural/1/road_iou
+TVS s1,Rural,1,cldice,0.7160401882566735,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Rural/1/cldice
+TVS s1,Rural,1,boundary_iou,0.121944459176348,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Rural/1/boundary_iou
+TVS s1,Rural,2,quality,0.5186701244720336,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Rural/2/quality
+TVS s1,Rural,2,road_iou,0.5586535637198948,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Rural/2/road_iou
+TVS s1,Rural,2,cldice,0.7159727914659568,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Rural/2/cldice
+TVS s1,Rural,2,boundary_iou,0.12275752586149609,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Rural/2/boundary_iou
+TVS s1,Rural,4,quality,0.5197529868746805,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Rural/4/quality
+TVS s1,Rural,4,road_iou,0.5615562662672385,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Rural/4/road_iou
+TVS s1,Rural,4,cldice,0.713477096392164,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Rural/4/cldice
+TVS s1,Rural,4,boundary_iou,0.12465862411706063,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Rural/4/boundary_iou
+TVS s1,Rural,8,quality,0.5181786143554129,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Rural/8/quality
+TVS s1,Rural,8,road_iou,0.5639699009695021,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Rural/8/road_iou
+TVS s1,Rural,8,cldice,0.7024655384509246,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Rural/8/cldice
+TVS s1,Rural,8,boundary_iou,0.12727001167692242,results/wave6/metrics.json,runs/TVS_s1/evaluation_groups/Rural/8/boundary_iou

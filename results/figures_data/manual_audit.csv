@@ -1,0 +1,7 @@
+category,cases,median_delta_A,median_added_precision,median_real_road_pct,rated_cases,source_file,source_field
+A,20,-0.026058325,0.061495343,100.0,20,results/manual_audit/summary.md,red_main table / A
+A+C,2,-0.009050731,0.254548024,50.0,2,results/manual_audit/summary.md,red_main table / A+C
+B,4,-0.024432024,0.212549912,100.0,4,results/manual_audit/summary.md,red_main table / B
+B+A,1,-0.022150467,0.183889602,100.0,1,results/manual_audit/summary.md,red_main table / B+A
+C,1,-0.051730695,0.200181433,0.0,1,results/manual_audit/summary.md,red_main table / C
+D,2,-0.005462629,0.309468284,0.0,1,results/manual_audit/summary.md,red_main table / D

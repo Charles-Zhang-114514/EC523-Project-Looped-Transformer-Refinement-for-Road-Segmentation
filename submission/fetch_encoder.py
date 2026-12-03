@@ -42,13 +42,18 @@ def _stamp(directory):
     result = {}
     for name in EXPECTED_SHA256:
         info = (directory/name).stat()
-        # ctime additionally invalidates a replaced file with a preserved mtime.
+        # Detect concurrent metadata changes; timestamps never prove identity.
         result[name] = [info.st_size, info.st_mtime_ns, info.st_ctime_ns]
     return result
 
 
 def verify_encoder(directory, *, use_cache=True, write_cache=True):
-    """Return pinned hashes; prediction never downloads or repairs any files."""
+    """Hash all pinned files; prediction never downloads or repairs any files.
+
+    ``use_cache`` remains accepted for compatibility with existing callers.
+    Saved stamps are diagnostic only: size, mtime and ctime can all collide
+    after an edit, so no cached manifest may bypass content verification.
+    """
     directory = Path(directory)
     hint = 'Run python submission/fetch_encoder.py --dest <ENCODER_DIR> with one source option first.'
     try:
@@ -58,12 +63,6 @@ def verify_encoder(directory, *, use_cache=True, write_cache=True):
     except (OSError, ValueError) as error:
         raise ValueError(f'Missing or unreadable encoder files. {hint}') from error
     expected_cache = dict(sha256=dict(EXPECTED_SHA256), files=stamps)
-    if use_cache:
-        try:
-            if json.loads((directory/CACHE_NAME).read_text()) == expected_cache:
-                return dict(EXPECTED_SHA256)
-        except (OSError, ValueError):
-            pass
     for name, expected in EXPECTED_SHA256.items():
         actual = digest(directory/name)
         if actual != expected:
