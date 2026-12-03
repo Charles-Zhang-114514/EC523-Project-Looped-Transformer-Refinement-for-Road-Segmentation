@@ -41,9 +41,21 @@ def image_scores(task):
 def overlay(current,previous):
     import numpy as np
     out=np.zeros((*current.shape,3),dtype=np.uint8)
-    out[current & previous]=(235,235,235)
+    out[current & previous]=(255,255,255)
     out[current & ~previous]=(230,95,0)
     out[previous & ~current]=(0,145,215)
+    return out
+
+
+def gt_comparison(prediction,gt):
+    """Pure TP/FP/FN colors match failure_analysis; ignored pixels stay dark gray."""
+    import numpy as np
+    valid=gt!=0;truth=gt==3
+    out=np.zeros((*gt.shape,3),dtype=np.uint8)
+    out[prediction & truth & valid]=(0,255,0)
+    out[prediction & ~truth & valid]=(255,0,0)
+    out[~prediction & truth & valid]=(0,0,255)
+    out[~valid]=(96,96,96)
     return out
 
 
@@ -58,20 +70,21 @@ def render(row,packed,selection,path,audit=False):
     with Image.open(row['image']) as im:rgb=np.array(im.convert('RGB'))
     with Image.open(row['label']) as im:gt=np.array(im)
     def mask(k):return np.unpackbits(packed[k],count=gt.size).reshape(gt.shape).astype(bool)
-    gt_rgb=np.zeros((*gt.shape,3),dtype=np.uint8);gt_rgb[gt==3]=235;gt_rgb[gt==0]=110
-    draft=np.repeat((mask(0).astype(np.uint8)*235)[...,None],3,axis=2)
-    arrays=[rgb,gt_rgb,draft]+[overlay(mask(k),mask(k-1)) for k in STAGES[1:]]
-    titles=['RGB','GT (gray=ignore)','y0: D4 TTA']+[f'K={k}; change vs K={k-1}' for k in STAGES[1:]]
-    w,h=gt.shape[1],gt.shape[0];canvas=Image.new('RGB',(7*w,h+190),'white');draw=ImageDraw.Draw(canvas)
+    gt_rgb=np.zeros((*gt.shape,3),dtype=np.uint8);gt_rgb[gt==3]=255;gt_rgb[gt==0]=96
+    draft=np.repeat((mask(0).astype(np.uint8)*255)[...,None],3,axis=2)
+    arrays=[rgb,gt_rgb,draft]+[overlay(mask(k),mask(k-1)) for k in STAGES[1:]]+[gt_comparison(mask(8),gt)]
+    titles=['RGB','GT (ignore=#606060)','y0: D4 TTA']+[f'K={k}; change vs K={k-1}' for k in STAGES[1:]]+['K=8 vs GT']
+    w,h=gt.shape[1],gt.shape[0];canvas=Image.new('RGB',(len(arrays)*w,h+240),'white');draw=ImageDraw.Draw(canvas)
     try:font=ImageFont.truetype('DejaVuSans.ttf',30)
     except OSError:font=ImageFont.load_default(size=30)
     for i,(array,title) in enumerate(zip(arrays,titles)):
         canvas.paste(Image.fromarray(array),(i*w,64));draw.text((i*w+12,16),title,fill='black',font=font)
-    caption=f"{row['id']} | {selection} | TVS s1, fixed epoch2 | orange=added; blue=removed; white=retained road"
+    caption=f"{row['id']} | {selection} | TVS s1, fixed epoch2 | orange=added; blue=removed; white (#FFFFFF)=retained road"
     draw.text((12,h+80),caption,fill='black',font=font)
     text='Changes are relative to the immediately previous iteration, including K3 and K7; colors do not indicate correctness.'
     if audit:text='Audit #21: GT does not label the audited road (single-reviewer e0 judgment); these panels use TVS, not e0.'
     draw.text((12,h+125),text,fill='black',font=font)
+    draw.text((12,h+170),'Last panel compares K=8 with GT: green=TP; red=FP; blue=FN; dark gray (#606060)=ignore in GT panels.',fill='black',font=font)
     canvas.save(path,dpi=(300,300))
 
 
@@ -80,7 +93,11 @@ def self_check():
     before=np.array([[0,1],[1,0]],dtype=bool);after=np.array([[1,1],[0,0]],dtype=bool)
     color=overlay(after,before)
     assert (color[0,0]==[230,95,0]).all() and (color[1,0]==[0,145,215]).all()
-    assert (color[0,1]==[235,235,235]).all() and (color[1,1]==0).all()
+    assert (color[0,1]==[255,255,255]).all() and (color[1,1]==0).all()
+    gt=np.array([[3,1,3],[1,0,0]],dtype=np.uint8)
+    prediction=np.array([[1,1,0],[0,1,0]],dtype=bool)
+    expected=np.array([[[0,255,0],[255,0,0],[0,0,255]],[[0,0,0],[96,96,96],[96,96,96]]],dtype=np.uint8)
+    assert np.array_equal(gt_comparison(prediction,gt),expected)
     rows=[dict(domain='Urban',id=str(i),delta=i) for i in range(5)]
     assert extremes(rows,'Urban')=={'0','1','3','4'}
     assert 'torch' not in sys.modules
@@ -185,8 +202,9 @@ def main():
                 selection='random: default_rng(0), Urban then Rural sorted names; extremes: per-domain image A8-A0, ID tie-break',
                 training_note='TVS trained on Train+Val-sel; seed chosen on Val-rep; selected examples are descriptive and optimistic')
     (out/'run.json').write_text(json.dumps(report,indent=2)+'\n')
-    (out/'README.md').write_text('# Observed TVS qualitative panels\n\nRGB | GT | TTA y0 | K1 | K2 | K4 | K8.\n'
-      'Orange=added, blue=removed, white=retained road relative to K-1 (including K3 and K7). Colors are not correctness labels.\n'
+    (out/'README.md').write_text('# Observed TVS qualitative panels\n\nRGB | GT | TTA y0 | K1 | K2 | K4 | K8 | K8 vs GT.\n'
+      'Orange=added, blue=removed, white=retained road relative to K-1 (including K3 and K7). These change colors are not correctness labels.\n'
+      'The last panel compares K8 with GT: green=TP, red=FP, blue=FN. GT-panel ignore regions are dark gray (#606060); retained roads are pure white (#FFFFFF).\n'
       'Random examples use default_rng(0), four per domain in full mode; extremes are explicitly selected by per-image official A8-A0.\n'
       'Audit21 refers to the e0 reviewer case; panels show the final TVS model. The missing-GT statement is a reviewer judgment.\n'
       'Source: configs/val_split_seed0.json; runs/manual_audit/key.csv; A1-i best.pt; TVS_s1 epoch_002.pt; official image_counts/summarize.\n'

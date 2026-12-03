@@ -1720,3 +1720,15 @@ qsub -l gpu_type=L40S -v SMOKE=1 jobs/figures_masks.qsub
 # After smoke panels and logs are inspected:
 qsub -l gpu_type=L40S -v SMOKE=0 jobs/figures_masks.qsub
 ```
+
+## 2026-12-02 - Mask-panel rendering colors and K8 ground-truth comparison
+
+- The operator visually accepted the preceding two-image GPU smoke and requested only rendering changes. Entry state: clean charles/figures at62d9f0b. Read AGENTS.md. No inference, training, network access or job submission was performed locally.
+- Changed only analysis/figures/make_masks.py plus this worklog. Retained roads now use pure white (#FFFFFF), including binary GT/draft roads; ignored GT pixels use dark gray (#606060). Existing change-overlay orange(230,95,0) and blue(0,145,215) are unchanged.
+- Added the eighth panel, K=8 vs GT: TP green(0,255,0), FP red(255,0,0), FN blue(0,0,255), TN black and ignored pixels(96,96,96) regardless of prediction. Pure classification colors match the existing failure-analysis palette (analysis/failure_analysis.py:60-65); this new panel compares the final mask directly with GT, rather than depicting change between iterations. Captions and generated panel README explicitly distinguish the two comparisons and explain ignored pixels. Extended the footer for the additional legend.
+- Validation: the no-torch/no-CUDA synthetic helper check passes; two tiny synthetic renders (regular and audit caption modes) pass eight-panel dimensions and exact pixel checks for retained white, ignored gray and TP/FP/FN colors. Render inputs remain unchanged. AST comparison against62d9f0b confirms metric_init, image_scores, extremes and main are unchanged except the generated rendering-README text; therefore inference, sampling, metrics, index.csv contents/schema and run.json logic are unchanged. bash -n jobs/figures_masks.qsub and git diff --check pass. No full suite or real-image CPU forward was run.
+- The existing qsub and resources remain unchanged. The operator will rerun SMOKE=1, inspect the two real panels, and only then decide on the full run. No existing images, results, checkpoints or caches were modified; no images are committed.
+
+```bash
+qsub -l gpu_type=L40S -v SMOKE=1 jobs/figures_masks.qsub
+```
