@@ -1785,3 +1785,18 @@ qsub -l gpu_type=L40S -v SMOKE=0 jobs/figures_masks.qsub
 # Optional later recovery from a new complete bundle (keep CSV and manifest together):
 qsub -l gpu_type=L40S -v SMOKE=0,FROM_SCORES=runs/figures/masks/full_SOURCE_JOB/scores.csv jobs/figures_masks_resume.qsub
 ```
+
+## 2026-12-03 - Accept figures mask smoke job9078772
+
+- Read AGENTS.md. Entry state: clean charles/figures ate863563. Audited existing logs, CSV/JSON and PNG headers only; no code, runtime output, results, checkpoint or cache was modified. No model inference, scoring rerun, new tests, job submission, network access or push occurred.
+- Job9078772 ran e863563c01c992b89e01a00e29cd924bf7e7c955 on NVIDIA L40S / Exclusive_Process. SGE log runs/logs/ec523-figures-masks.o9078772 lines8-9 show both selection/helper self-checks passing, line12 shows SCORES_SAVED images=2 before selection at13, and line14 shows FIGURES_MASKS_SMOKE_COMPLETE. No Traceback/OOM/killed/error was observed.
+- The two fixed smoke source images are urban/4084 and rural/3166. Both were scored/inferred; core_count_checks=expected_core_count_checks=scoring_core_checks=16. Recorded post-model-load pipeline time13.229903s; peak allocated CUDA memory2336752128 bytes (2.176270GiB). This is not total SGE job wallclock.
+- scores.csv contains2 complete rows with ID/domain, GT valid/road counts and fraction, A/FP/FN at K0/1/2/4/8 and delta_err. scores.manifest.json reports complete=true and CSV SHA256 ced7009dad475a55cbb79a42a9c8b076b6cc4c56082c232b8bab449b5e924fd9. Read-only bundle validation matches the current refiner, draft and split hashes and smoke IDs. Replaying the CPU selector from the saved CSV exactly reproduces selection_summary.json and the six index rows. Every index metric/count matches its saved score row.
+- Observed urban/4084 GT road fraction0.33190155029296875 (33.190155%), delta_err=-22328; A0/1/2/4/8=0.6160606320057807/0.6261976075684812/0.6317270170932577/0.6461099064000674/0.6287621982729115. Observed rural/3166 GT road fraction0.0112457275390625 (1.124573%), delta_err=-1350; A0/1/2/4/8=0.3598475470670524/0.5664652905140599/0.5643137594793869/0.5621599035543412/0.5604882876788363. Both pass the1% threshold and neither has strict A1<A2<A4<A8.
+- Each domain has only one eligible smoke image, so its minimum and maximum delta_err roles correctly use that same ID; no strict-rise role is fabricated. Six report files are2 random+2 minimum-error-change+2 maximum-error-change roles, representing only2 unique images. Real-image cross-image ranking and below-threshold rejection are limited by this subset; the logged synthetic selection checks cover thresholds, sorting, ties, empty eligibility and no relaxed replacement.
+- Output runs/figures/masks/smoke_9078772 contains scores.csv, scores.manifest.json, selection_summary.json, index.csv, run.json, README.md and6 report PNGs. Matching slides under runs/figures/slides/masks/smoke_9078772 contain6 row5 and6 grid2x3 PNGs. Verified all18 PNG headers:300dpi and expected widths8192/5120/3072 respectively. Visually inspected urban row5 and rural grid2x3:layout, large labels and orange/blue versus green/red/magenta legends are present and readable. No real-image CPU forward was run.
+- This was a fresh-scoring smoke (scores_reused=false). CSV hash/provenance validation and CPU reselection pass; the GPU --from-scores recovery branch was not exercised by this job and is not claimed accepted here. The original fresh full-job path is ready for the next step. No code fix is needed from this acceptance.
+
+```bash
+qsub -l gpu_type=L40S -v SMOKE=0 jobs/figures_masks.qsub
+```
