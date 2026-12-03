@@ -33,6 +33,20 @@ def main():
     for r in curves:
         if r['config']=='TVS s1' and r['K']!='0':
             assert float(r['value'])==archive['runs']['TVS_s1']['evaluation_groups'][r['domain']][r['K']][r['metric']]
+    timing=rows('quality_time');assert len(timing)==12
+    reference=json.loads((ROOT/'results/wave3/s5/metrics.json').read_text())
+    for k in ['1','2','4','8']:
+        group=[r for r in timing if r['K']==k]
+        assert len(group)==3 and len({r['milliseconds_per_image'] for r in group})==1
+        assert all(float(r['milliseconds_per_image'])==1000*reference['resource_statistics']['E0']['Val-rep'][k]['mean_seconds'] for r in group)
+    slide_names=['k_curves','holdout','interventions','leaderboard','quality_time']
+    if (ROOT/'runs/figures/slides/quality_time.png').exists():
+        for name in slide_names:
+            path=ROOT/'runs/figures/slides'/(name+'.png')
+            with Image.open(path) as im:
+                assert im.size==(4800,2700) and im.getpixel((0,0))[:3]==(43,43,43)
+                assert all(abs(d-300)<.1 for d in im.info['dpi'])
+            assert ET.parse(path.with_suffix('.svg')).getroot().tag.endswith('svg')
     interventions=rows('interventions')
     assert len(interventions)==270 and len({(r['config'],r['seed'],r['domain'],r['K']) for r in interventions})==270
     assert len({r['config'] for r in interventions})==6

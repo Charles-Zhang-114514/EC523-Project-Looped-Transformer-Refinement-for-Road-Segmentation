@@ -8,7 +8,7 @@ Every CSV row contains source_file and source_field. Scalars are copied or expli
 | --- | --- | --- |
 | k_curves | k_curves.csv | results/wave3/s5/metrics.json:modes/E0/evaluation_groups; results/wave5/cd_bs/metrics.json:runs/CD_s0/evaluation_groups; results/wave6/metrics.json:runs/TVS_s1/evaluation_groups; results/draft_head_v3/metrics.json:tta_comparisons[A1-i,s0,Val-rep].d4 supplies K0 |
 | k_components | k_curves.csv | Same sources as k_curves; road_iou, cldice, boundary_iou, each domain |
-| quality_time | quality_time.csv | results/wave3/s5/metrics.json:resource_statistics/E0/Val-rep/*/mean_seconds; runs/submission_tta_acceptance/cd/8894870 and tvs/8894869/metrics.json:runs/clean_k*/run/phases/refinement/seconds divided by number_of_images; A from the K-curve sources |
+| quality_time | quality_time.csv | All three curves share results/wave3/s5/metrics.json:resource_statistics/E0/Val-rep/*/mean_seconds multiplied by1000 (ms/image), using identical refiner architecture/per-step cost on L40S; A from the K-curve sources |
 | holdout | holdout.csv | results/wave5/holdout/metrics.json:run/holdout_curve and run/selection_curve, epoch and L_by_domain; stars mark per-domain maxima |
 | interventions | interventions.csv | results/exp_infer/e0_v2_s*/metrics.json:evaluation/ablations/*/groups/*/*/scores/quality; results/infer_probe/metrics.json:intervention_comparison/rows, y0_answer_keep_residual; results/exp/e1_reset_s* and e3_single_s*/metrics.json:evaluation/groups; three seeds, sample SD |
 | leaderboard | leaderboard.csv | User-provided public leaderboard components in the 2026-12-02 task; A=0.5 IoU+0.3 clDice+0.2 BIoU, all in percentage points |
@@ -24,16 +24,16 @@ Observed limitations:
 - Original e0/e6 draft setups differ; intervention plots use the linear draft without TTA, while final-pipeline K curves use the common D4 TTA conv_up draft.
 - Refiner summary uses a common descriptive L even when original selection used0.25/0.25/0.5. It does not reselect any checkpoint. Its observation column preserves archived outcomes.
 - E0 is one fixed reference: RS/RW and inference-only comparisons against it are not seed-paired estimates. N=1 rows have no seed SD. Other pairs use the same seed. No statistical significance is claimed.
-- Timing scopes differ: E0 is synchronized model-only init+step time; submission refinement includes loading/output I/O and K4 trace writes. Separate panels prevent a cross-scope speed ranking. Historical resources include A40/A100 and are never relabelled L40S.
+- Quality/time uses a shared E0 synchronized model-time axis on L40S for E0/CD/TVS (same architecture/per-step cost); CD/TVS do not have independent latency measurements in that figure. Encoder and I/O are excluded. Historical resource-table measurements retain their separate scope and GPU type.
 - Missing resource fields are NA. The resource table does not infer missing GPU hours or extrapolate K values.
 - The manual audit is one reviewer on30 selected Urban degradation cases from linear-draft e0, not a prevalence estimate or an audit of the current TVS model.
 - Leaderboard components are rounded inputs; recomputed totals need only agree within0.01, not match every printed decimal.
 
 GPU mask workflow uses analysis/figures/make_masks.py and jobs/figures_masks.qsub.
 Run SMOKE=1 first (two images, one per domain), inspect output, then SMOKE=0 (full835-image ranking).
-Outputs: runs/figures/masks/smoke_JOB_ID or full_JOB_ID, with index.csv/run.json/README.md.
+Outputs: runs/figures/masks/smoke_JOB_ID or full_JOB_ID, with index.csv/run.json/README.md; mask slides also go to runs/figures/slides/masks/JOB_FOLDER. Numeric slide variants use plot.py --slides and preserve report originals.
 Only one process initializes CUDA. Spawned workers call the official image_counts/summarize on CPU.
 Full random examples use default_rng(0), Urban then Rural, sorted split filenames, four per domain.
-Extremes explicitly select two largest/two smallest per-domain image A8-A0; ties break by ID.
+Selected cases require GT road pixels / valid pixels >=1%; per domain, select two smallest/two largest delta_err=(FP+FN)8-(FP+FN)0, plus the strict A1<A2<A4<A8 case with maximum A8-A1. Ties break by ID; missing qualifying cases are reported, never replaced by relaxed rules.
 Audit21 ID is read from runs/manual_audit/key.csv at runtime. Dataset-derived images and indexes are never tracked.
 Changes in a K panel compare K to K-1, including the undisplayed K3 and K7; colors are not correctness labels.

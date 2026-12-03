@@ -44,6 +44,26 @@ def L(groups, domain='Overall'):
     return sum(w*scores(groups[domain][str(k)])['quality'] for k,w in [(1,.2),(2,.2),(4,.6)])
 
 
+def collect_quality_time():
+    """Use the same measured E0 model-time axis for identical refiner structures."""
+    path='results/wave3/s5/metrics.json';e0=read(path)
+    sources=[('E0',e0['modes']['E0']['evaluation_groups'],path,'modes/E0/evaluation_groups'),
+             ('CD s0',read('results/wave5/cd_bs/metrics.json')['runs']['CD_s0']['evaluation_groups'],
+              'results/wave5/cd_bs/metrics.json','runs/CD_s0/evaluation_groups'),
+             ('TVS s1',read('results/wave6/metrics.json')['runs']['TVS_s1']['evaluation_groups'],
+              'results/wave6/metrics.json','runs/TVS_s1/evaluation_groups')]
+    timing=[]
+    for config,groups,value_path,field in sources:
+        for k in KS[1:]:
+            seconds=e0['resource_statistics']['E0']['Val-rep'][str(k)]['mean_seconds']
+            timing.append(dict(config=config,K=k,A=scores(groups['Overall'][str(k)])['quality'],
+                seconds_per_image=seconds,milliseconds_per_image=1000*seconds,gpu='NVIDIA L40S',
+                scope='shared E0 synchronized init+step time; identical refiner architecture/per-step cost; no encoder/I/O',
+                source_file='; '.join(dict.fromkeys([path,value_path])),
+                source_field=f'resource_statistics/E0/Val-rep/{k}/mean_seconds * 1000; {field}/Overall/{k}/quality'))
+    write('quality_time',timing)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     e0file='results/wave3/s5/metrics.json'; cdfile='results/wave5/cd_bs/metrics.json'; tvfile='results/wave6/metrics.json'
@@ -64,22 +84,7 @@ def main():
                         source_file=draftfile if k==0 else path,
                         source_field=f"tta_comparisons/{drafts[domain][1]}/d4/{metric}" if k==0 else f'{pointer}/{domain}/{k}/{metric}'))
     write('k_curves',curves)
-    # Distinct timing scopes are deliberately never presented as equivalent latency.
-    timing=[]
-    for k in KS[1:]:
-        t=e0['resource_statistics']['E0']['Val-rep'][str(k)]
-        timing.append(dict(config='E0',K=k,A=scores(final['E0'][0]['Overall'][str(k)])['quality'],
-            seconds_per_image=t['mean_seconds'],gpu='NVIDIA L40S',scope='synchronized init+step; no encoder or output I/O',
-            source_file=e0file,source_field=f'resource_statistics/E0/Val-rep/{k}/mean_seconds; modes/E0/evaluation_groups/Overall/{k}/quality'))
-    for config,pkg,job in [('CD s0','cd',8894870),('TVS s1','tvs',8894869)]:
-        path=f'runs/submission_tta_acceptance/{pkg}/{job}/metrics.json';d=read(path)
-        for k in KS[1:]:
-            run=d['runs'][f'clean_k{k}']['run'];phase=run['phases']['refinement']
-            timing.append(dict(config=config,K=k,A=scores(final[config][0]['Overall'][str(k)])['quality'],
-                seconds_per_image=phase['seconds']/run['number_of_images'],gpu='NVIDIA L40S',
-                scope='submission refinement phase incl. load/output I/O; K4 includes traces',
-                source_file=path+'; '+final[config][1],source_field=f'runs/clean_k{k}/run/phases/refinement/seconds / number_of_images; '+final[config][2]+f'/Overall/{k}/quality'))
-    write('quality_time',timing)
+    collect_quality_time()
     ho=read('results/wave5/holdout/metrics.json')['run'];holdout=[]
     for split,key in [('Held-out Train','holdout_curve'),('Val-sel','selection_curve')]:
         for i,row in enumerate(ho[key]):
@@ -249,7 +254,7 @@ Every CSV row contains source_file and source_field. Scalars are copied or expli
 | --- | --- | --- |
 | k_curves | k_curves.csv | results/wave3/s5/metrics.json:modes/E0/evaluation_groups; results/wave5/cd_bs/metrics.json:runs/CD_s0/evaluation_groups; results/wave6/metrics.json:runs/TVS_s1/evaluation_groups; results/draft_head_v3/metrics.json:tta_comparisons[A1-i,s0,Val-rep].d4 supplies K0 |
 | k_components | k_curves.csv | Same sources as k_curves; road_iou, cldice, boundary_iou, each domain |
-| quality_time | quality_time.csv | results/wave3/s5/metrics.json:resource_statistics/E0/Val-rep/*/mean_seconds; runs/submission_tta_acceptance/cd/8894870 and tvs/8894869/metrics.json:runs/clean_k*/run/phases/refinement/seconds divided by number_of_images; A from the K-curve sources |
+| quality_time | quality_time.csv | All three curves share results/wave3/s5/metrics.json:resource_statistics/E0/Val-rep/*/mean_seconds multiplied by1000 (ms/image), using identical refiner architecture/per-step cost on L40S; A from the K-curve sources |
 | holdout | holdout.csv | results/wave5/holdout/metrics.json:run/holdout_curve and run/selection_curve, epoch and L_by_domain; stars mark per-domain maxima |
 | interventions | interventions.csv | results/exp_infer/e0_v2_s*/metrics.json:evaluation/ablations/*/groups/*/*/scores/quality; results/infer_probe/metrics.json:intervention_comparison/rows, y0_answer_keep_residual; results/exp/e1_reset_s* and e3_single_s*/metrics.json:evaluation/groups; three seeds, sample SD |
 | leaderboard | leaderboard.csv | User-provided public leaderboard components in the 2026-12-02 task; A=0.5 IoU+0.3 clDice+0.2 BIoU, all in percentage points |
@@ -265,23 +270,39 @@ Observed limitations:
 - Original e0/e6 draft setups differ; intervention plots use the linear draft without TTA, while final-pipeline K curves use the common D4 TTA conv_up draft.
 - Refiner summary uses a common descriptive L even when original selection used0.25/0.25/0.5. It does not reselect any checkpoint. Its observation column preserves archived outcomes.
 - E0 is one fixed reference: RS/RW and inference-only comparisons against it are not seed-paired estimates. N=1 rows have no seed SD. Other pairs use the same seed. No statistical significance is claimed.
-- Timing scopes differ: E0 is synchronized model-only init+step time; submission refinement includes loading/output I/O and K4 trace writes. Separate panels prevent a cross-scope speed ranking. Historical resources include A40/A100 and are never relabelled L40S.
+- Quality/time uses a shared E0 synchronized model-time axis on L40S for E0/CD/TVS (same architecture/per-step cost); CD/TVS do not have independent latency measurements in that figure. Encoder and I/O are excluded. Historical resource-table measurements retain their separate scope and GPU type.
 - Missing resource fields are NA. The resource table does not infer missing GPU hours or extrapolate K values.
 - The manual audit is one reviewer on30 selected Urban degradation cases from linear-draft e0, not a prevalence estimate or an audit of the current TVS model.
 - Leaderboard components are rounded inputs; recomputed totals need only agree within0.01, not match every printed decimal.
 
 GPU mask workflow uses analysis/figures/make_masks.py and jobs/figures_masks.qsub.
 Run SMOKE=1 first (two images, one per domain), inspect output, then SMOKE=0 (full835-image ranking).
-Outputs: runs/figures/masks/smoke_JOB_ID or full_JOB_ID, with index.csv/run.json/README.md.
+Outputs: runs/figures/masks/smoke_JOB_ID or full_JOB_ID, with index.csv/run.json/README.md; mask slides also go to runs/figures/slides/masks/JOB_FOLDER. Numeric slide variants use plot.py --slides and preserve report originals.
 Only one process initializes CUDA. Spawned workers call the official image_counts/summarize on CPU.
 Full random examples use default_rng(0), Urban then Rural, sorted split filenames, four per domain.
-Extremes explicitly select two largest/two smallest per-domain image A8-A0; ties break by ID.
+Selected cases require GT road pixels / valid pixels >=1%; per domain, select two smallest/two largest delta_err=(FP+FN)8-(FP+FN)0, plus the strict A1<A2<A4<A8 case with maximum A8-A1. Ties break by ID; missing qualifying cases are reported, never replaced by relaxed rules.
 Audit21 ID is read from runs/manual_audit/key.csv at runtime. Dataset-derived images and indexes are never tracked.
 Changes in a K panel compare K to K-1, including the undisplayed K3 and K7; colors are not correctness labels.
 """
     (OUT/'README.md').write_text(text)
     runtime=ROOT/'runs/figures';runtime.mkdir(parents=True,exist_ok=True)
     (runtime/'README.md').write_text(text)
+    slides=runtime/'slides';slides.mkdir(parents=True,exist_ok=True)
+    (slides/'README.md').write_text('# Slide copies\n\n'
+        'k_curves, holdout, interventions, leaderboard and quality_time: PNG300dpi plus SVG,4800x2700 (16:9), '
+        'background #2B2B2B, white text/axes,20pt axis titles, unchanged curve colors.\n'
+        'Source files and exact fields are the corresponding rows in ../README.md and results/figures_data/*.csv. '
+        'The shared quality_time axis uses E0 model milliseconds/image on L40S for all three identical refiner structures.\n'
+        'Dataset-derived slides are generated only by the GPU mask job under masks/JOB_FOLDER: '
+        'row5=RGB/y0/K1/K4/K8-vs-GT; grid2x3=RGB/GT/y0 then K1/K4/K8-vs-GT. '
+        'They reuse the same predictions and retain orange/blue change colors and green/red/magenta TP/FP/FN colors.\n')
 
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--quality-time-only',action='store_true')
+    args=parser.parse_args()
+    if args.quality_time_only:
+        collect_quality_time();write_documentation()
+    else:main()

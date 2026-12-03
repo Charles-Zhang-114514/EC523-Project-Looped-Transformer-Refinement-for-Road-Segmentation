@@ -13,6 +13,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from statistics import mean, stdev
 
+SLIDES=False
 COLORS=['#0072B2','#D55E00','#009E73','#CC79A7','#E69F00','#555555']
 DOMAINS=['Overall','Urban','Rural']
 NAMES={'quality':'A','road_iou':'IoU','cldice':'clDice','boundary_iou':'BIoU'}
@@ -56,15 +57,20 @@ def note(fig,text):
 
 
 def quality_time():
-    data=rows('quality_time');fig,axes=plt.subplots(1,2,figsize=(13,4.8))
+    data=rows('quality_time');fig,ax=plt.subplots(figsize=(11,5.5))
     for color,label in zip(COLORS,['E0','CD s0','TVS s1']):
         sub=[r for r in data if r['config']==label]
-        ax=axes[0 if label=='E0' else 1];curve(ax,sub,'seconds_per_image','A',label,color)
-        for row in sub:ax.annotate('K'+row['K'],(float(row['seconds_per_image']),float(row['A'])),xytext=(5,5),textcoords='offset points',fontsize=11)
-    axes[0].set_title('E0: synchronized init + steps')
-    axes[1].set_title('Submission phase: load + I/O + refiner')
-    for ax in axes:ax.set(xlabel='Refiner time per image (s), L40S',ylabel='Val-rep Overall A');ax.legend()
-    note(fig,'Timing scopes differ; no speed ranking across panels. K4 submission runs save traces. TVS seed selection is optimistic.')
+        curve(ax,sub,'milliseconds_per_image','A',label,color)
+        if label=='E0':
+            for row in sub:
+                ax.annotate('K='+row['K'],(float(row['milliseconds_per_image']),float(row['A'])),
+                            xytext=(3,-16),textcoords='offset points',fontsize=11)
+    ax.set(title='Quality versus shared refiner model time',xlabel='Refiner time (ms/image), L40S',
+           ylabel='Val-rep Overall A',xlim=(0,25),xticks=[0,6,12,18,24])
+    ax.legend()
+    fig.text(.02,.015,'L40S; same refiner architecture/per-step cost; all curves share E0 synchronized model times.\n'
+             'Encoder/I/O excluded. TVS includes Val-sel training and Val-rep seed selection (optimistic).',fontsize=10)
+    fig.tight_layout(rect=(0,.11,1,.95))
     return fig
 
 
@@ -107,13 +113,41 @@ def leaderboard():
     return fig
 
 
+def slide_theme(fig,name):
+    """Only presentation changes; all plotted values and line colors are retained."""
+    from matplotlib.text import Text
+    background='#2B2B2B';fig.set_size_inches(16,9);fig.set_facecolor(background)
+    for text in fig.findobj(Text):
+        text.set_color('white');text.set_fontsize(max(text.get_fontsize(),14))
+    for ax in fig.axes:
+        ax.set_facecolor(background)
+        ax.xaxis.label.set_fontsize(20);ax.yaxis.label.set_fontsize(20);ax.title.set_fontsize(22)
+        ax.tick_params(colors='white',labelsize=18)
+        for spine in ax.spines.values():spine.set_color('white')
+        ax.grid(color='white',alpha=.15)
+    legends=[*fig.legends,*[ax.get_legend() for ax in fig.axes if ax.get_legend() is not None]]
+    for legend in legends:
+        legend.get_frame().set_facecolor(background);legend.get_frame().set_edgecolor('white')
+        for text in legend.get_texts():text.set_color('white');text.set_fontsize(16)
+    for text in fig.texts:
+        text.set_color('white')
+        if text.get_position()[1]<.1:text.set_fontsize(12)
+    if name=='interventions':fig.subplots_adjust(bottom=.30,top=.90,wspace=.22)
+    else:fig.tight_layout(rect=(0,.11,1,.94))
+
+
 def main():
+    global OUT,SLIDES
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--figure',required=True,choices=['k_curves','k_components','quality_time','holdout','interventions','leaderboard'])
-    args=parser.parse_args();start=perf_counter();OUT.mkdir(parents=True,exist_ok=True)
+    parser.add_argument('--slides',action='store_true',help='Dark 16:9 copy under runs/figures/slides')
+    args=parser.parse_args();SLIDES=args.slides;start=perf_counter()
+    if SLIDES:OUT=OUT/'slides'
+    OUT.mkdir(parents=True,exist_ok=True)
     fig={'k_curves':lambda:k_curves(False),'k_components':lambda:k_curves(True),'quality_time':quality_time,
          'holdout':holdout,'interventions':interventions,'leaderboard':leaderboard}[args.figure]()
-    for ext in ['png','svg']:fig.savefig(OUT/(args.figure+'.'+ext),dpi=300,facecolor='white')
+    if SLIDES:slide_theme(fig,args.figure)
+    for ext in ['png','svg']:fig.savefig(OUT/(args.figure+'.'+ext),dpi=300,facecolor='#2B2B2B' if SLIDES else 'white')
     plt.close(fig);elapsed=perf_counter()-start
     print(f'FIGURE {args.figure} seconds={elapsed:.3f}')
     if elapsed>60:raise RuntimeError('Exceeded one-minute figure budget')

@@ -17,6 +17,14 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path[:0]=[str(ROOT),str(ROOT/'src')]
 STAGES=(0,1,2,4,8)
 OFFICIAL=None
+BEST_RULE='selected_gt_ge_1pct_smallest_delta_err'
+WORST_RULE='selected_gt_ge_1pct_largest_delta_err'
+MONOTONIC_RULE='selected_gt_ge_1pct_strict_A1_A2_A4_A8_max_A8_minus_A1'
+RULE_TEXT={BEST_RULE:'GT road/valid >=1%; two smallest delta_err=(FP+FN)8-(FP+FN)0 per domain',
+           WORST_RULE:'GT road/valid >=1%; two largest delta_err=(FP+FN)8-(FP+FN)0 per domain',
+           MONOTONIC_RULE:'GT road/valid >=1%; strict A1<A2<A4<A8; maximum A8-A1 per domain',
+           'random_seed0_unselected':'Fixed default_rng(0) random sample; no GT-fraction filter',
+           'audit21_GT_omits_road':'Fixed audit_no21 from key.csv; no GT-fraction filter'}
 
 
 def metric_init(starter):
@@ -31,11 +39,18 @@ def image_scores(task):
     from PIL import Image
     label,packed=task
     with Image.open(label) as im:gt=np.array(im)
-    result={}
+    valid_pixels=int(np.count_nonzero(gt!=0));road_pixels=int(np.count_nonzero(gt==3))
+    quality={};fp={};fn={}
     for k in STAGES:
         mask=np.unpackbits(packed[k],count=gt.size).reshape(gt.shape).astype(np.float32)
-        result[k]=OFFICIAL.summarize(OFFICIAL.image_counts(mask,gt))['quality']
-    return result
+        counts=OFFICIAL.image_counts(mask,gt)
+        quality[k]=OFFICIAL.summarize(counts)['quality']
+        # Official union/intersection already exclude ignored pixels.
+        fp[k]=int(counts.union)-road_pixels;fn[k]=road_pixels-int(counts.intersection)
+        assert fp[k]>=0 and fn[k]>=0
+    return dict(A=quality,FP=fp,FN=fn,valid_pixels=valid_pixels,gt_road_pixels=road_pixels,
+                gt_road_fraction=road_pixels/valid_pixels if valid_pixels else 0.,
+                delta_err=fp[8]+fn[8]-fp[0]-fn[0])
 
 
 def overlay(current,previous):
@@ -59,9 +74,21 @@ def gt_comparison(prediction,gt):
     return out
 
 
-def extremes(scored,domain):
-    ordered=sorted((r for r in scored if r['domain']==domain),key=lambda r:(r['delta'],r['id']))
-    return {r['id'] for r in ordered[:2]+ordered[-2:]}
+def eligible(row):
+    # Integer comparison includes exactly1% without rounding ambiguity.
+    return row['valid_pixels']>0 and 100*row['gt_road_pixels']>=row['valid_pixels']
+
+
+def monotonic(row):
+    return all(row['A'][a]<row['A'][b] for a,b in [(1,2),(2,4),(4,8)])
+
+
+def chosen_cases(scored,domain):
+    rows=[r for r in scored if r['domain']==domain and eligible(r)]
+    best=sorted(rows,key=lambda r:(r['delta_err'],r['id']))[:2]
+    worst=sorted(rows,key=lambda r:(-r['delta_err'],r['id']))[:2]
+    rising=sorted((r for r in rows if monotonic(r)),key=lambda r:(-(r['A'][8]-r['A'][1]),r['id']))
+    return [(r,BEST_RULE) for r in best]+[(r,WORST_RULE) for r in worst]+[(r,MONOTONIC_RULE) for r in rising[:1]]
 
 
 def render(row,packed,selection,path,audit=False):
@@ -86,6 +113,45 @@ def render(row,packed,selection,path,audit=False):
     draw.text((12,h+125),text,fill='black',font=font)
     draw.text((12,h+170),'Last panel compares K=8 with GT: green=TP; red=FP; magenta=FN; dark gray (#606060)=ignore in GT panels.',fill='black',font=font)
     canvas.save(path,dpi=(300,300))
+    render_slides(row,packed,selection,path,audit)
+
+
+def render_slides(row,packed,selection,report_path,audit=False):
+    """Two presentation copies from the same masks, without another forward pass."""
+    import numpy as np
+    from PIL import Image,ImageDraw,ImageFont
+    with Image.open(row['image']) as im:rgb=np.array(im.convert('RGB'))
+    with Image.open(row['label']) as im:gt=np.array(im)
+    def mask(k):return np.unpackbits(packed[k],count=gt.size).reshape(gt.shape).astype(bool)
+    gt_rgb=np.zeros((*gt.shape,3),dtype=np.uint8);gt_rgb[gt==3]=255;gt_rgb[gt==0]=96
+    draft=np.repeat((mask(0).astype(np.uint8)*255)[...,None],3,axis=2)
+    k1=overlay(mask(1),mask(0));k4=overlay(mask(4),mask(3));last=gt_comparison(mask(8),gt)
+    layouts=[('row5',5,[rgb,draft,k1,k4,last],['RGB','y0: D4 TTA','K=1 vs K=0','K=4 vs K=3','K=8 vs GT']),
+             ('grid2x3',3,[rgb,gt_rgb,draft,k1,k4,last],['RGB','GT (gray=ignore)','y0: D4 TTA','K=1 vs K=0','K=4 vs K=3','K=8 vs GT'])]
+    directory=ROOT/'runs/figures/slides/masks'/report_path.parent.name;directory.mkdir(parents=True,exist_ok=True)
+    def font(size):
+        try:return ImageFont.truetype('DejaVuSans.ttf',size)
+        except OSError:return ImageFont.load_default(size=size)
+    title_font=font(64);caption_font=font(52);w,h=gt.shape[1],gt.shape[0];header=110
+    for name,columns,arrays,titles in layouts:
+        width=columns*w;rows=(len(arrays)+columns-1)//columns
+        captions=[f"{row['id']} | {selection} | TVS s1, fixed epoch2",
+                  'Changes: orange=added; blue=removed; white=retained road vs K-1. Last panel vs GT: green=TP; red=FP; magenta=FN; gray=ignore.']
+        if audit:captions.append('Audit21: GT omits the audited road (single-reviewer e0 judgment); panels show TVS.')
+        probe=ImageDraw.Draw(Image.new('RGB',(1,1)));lines=[]
+        for text in captions:
+            line=''
+            for word in text.split():
+                candidate=(line+' '+word).strip()
+                if line and probe.textlength(candidate,font=caption_font)>width-48:lines.append(line);line=word
+                else:line=candidate
+            if line:lines.append(line)
+        footer=40+70*len(lines);canvas=Image.new('RGB',(width,rows*(h+header)+footer),'#2B2B2B');draw=ImageDraw.Draw(canvas)
+        for i,(array,title) in enumerate(zip(arrays,titles)):
+            x=(i%columns)*w;y=(i//columns)*(h+header)
+            draw.text((x+16,y+16),title,fill='white',font=title_font);canvas.paste(Image.fromarray(array),(x,y+header))
+        for i,line in enumerate(lines):draw.text((24,rows*(h+header)+16+70*i),line,fill='white',font=caption_font)
+        canvas.save(directory/(report_path.stem+'_'+name+'.png'),dpi=(300,300))
 
 
 def self_check():
@@ -98,8 +164,24 @@ def self_check():
     prediction=np.array([[1,1,0],[0,1,0]],dtype=bool)
     expected=np.array([[[0,255,0],[255,0,0],[255,0,255]],[[0,0,0],[96,96,96],[96,96,96]]],dtype=np.uint8)
     assert np.array_equal(gt_comparison(prediction,gt),expected)
-    rows=[dict(domain='Urban',id=str(i),delta=i) for i in range(5)]
-    assert extremes(rows,'Urban')=={'0','1','3','4'}
+    def case(name,roads,err,values,domain='Urban',valid=10000):
+        return dict(id=name,domain=domain,gt_road_pixels=roads,valid_pixels=valid,delta_err=err,
+                    A=dict(zip([1,2,4,8],values)))
+    cases=[case('below',99,-999,[.1,.2,.3,.99]),case('boundary',100,-10,[.1,.2,.3,.5]),
+           case('best',500,-20,[.1,.2,.3,.4]),case('worse',500,30,[.1,.3,.2,.9]),
+           case('worst',500,50,[.1,.2,.2,.8]),case('rising',500,0,[.1,.3,.4,.7]),
+           case('zero_valid',0,-999,[.1,.2,.3,.9],valid=0),
+           case('rural_plateau',100,5,[.2,.2,.3,.4],domain='Rural')]
+    chosen=chosen_cases(cases,'Urban')
+    assert [r['id'] for r,rule in chosen if rule==BEST_RULE]==['best','boundary']
+    assert [r['id'] for r,rule in chosen if rule==WORST_RULE]==['worst','worse']
+    assert [r['id'] for r,rule in chosen if rule==MONOTONIC_RULE]==['rising']
+    assert not any(rule==MONOTONIC_RULE for _,rule in chosen_cases(cases,'Rural'))
+    assert not chosen_cases(cases,'absent')
+    assert eligible(cases[1]) and not eligible(cases[0]) and not eligible(cases[6])
+    tie=case('rising_z',500,0,[.1,.3,.4,.7])
+    assert [r['id'] for r,rule in chosen_cases(cases+[tie],'Urban') if rule==MONOTONIC_RULE]==['rising']
+    print('MASK_SELECTION_SELF_CHECK_PASS (1pct inclusive; ignore/empty excluded; delta_err ranks; strict rise; ties; no fallback)')
     assert 'torch' not in sys.modules
     print('MASK_HELPERS_SELF_CHECK_PASS (no torch import, no CUDA)')
 
@@ -115,6 +197,7 @@ def main():
     out=args.out.resolve()
     if not out.is_relative_to(ROOT/'runs/figures/masks'):parser.error('Output must be under runs/figures/masks')
     if out.exists():raise FileExistsError('Use a fresh output directory')
+    self_check()
     import numpy as np
     import torch
     from PIL import Image
@@ -154,14 +237,13 @@ def main():
     with ProcessPoolExecutor(max_workers=6,mp_context=mp.get_context('spawn'),initializer=metric_init,
                              initargs=(os.environ['EC523_STARTER_DIR'],)) as pool:
         def consume(task):
-            row,packed,future=task;values=future.result();row=dict(row,A=values,delta=values[8]-values[0]);scored.append(row)
+            row,packed,future=task;row=dict(row,**future.result());scored.append(row)
             candidates=set(selected)
-            if not args.smoke:
-                for domain in ['Urban','Rural']:candidates|=extremes(scored,domain)
+            for domain in ['Urban','Rural']:candidates|={r['id'] for r,_ in chosen_cases(scored,domain)}
             if row['id'] in candidates:retained[row['id']]=packed
             for key in list(retained):
                 if key not in candidates:del retained[key]
-            print(f"SCORED {row['id']} A0={values[0]:.6f} A8={values[8]:.6f}",flush=True)
+            print(f"SCORED {row['id']} GT_road_fraction={row['gt_road_fraction']:.6f} delta_err={row['delta_err']} A0={row['A'][0]:.6f} A8={row['A'][8]:.6f}",flush=True)
         with torch.no_grad():
             for row in rows:
                 with Image.open(row['image']) as im:rgb=np.array(im.convert('RGB'),dtype=np.uint8)
@@ -180,18 +262,25 @@ def main():
     handle.remove()
     lookup={r['id']:r for r in scored};panels=[]
     for image_id in sorted(random_ids):panels.append((image_id,'random_seed0_unselected'))
-    if not args.smoke:
-        for domain in ['Urban','Rural']:
-            order=sorted((r for r in scored if r['domain']==domain),key=lambda r:(r['delta'],r['id']))
-            for r in order[:2]:panels.append((r['id'],'selected_smallest_delta_A8_y0'))
-            for r in order[-2:]:panels.append((r['id'],'selected_largest_delta_A8_y0'))
-        panels.append((audit,'audit21_GT_omits_road'))
+    selection_summary={}
+    for domain in ['Urban','Rural']:
+        selected_cases=chosen_cases(scored,domain)
+        panels.extend((r['id'],rule) for r,rule in selected_cases)
+        domain_rows=[r for r in scored if r['domain']==domain]
+        selection_summary[domain]=dict(scored=len(domain_rows),eligible=sum(eligible(r) for r in domain_rows),
+            strictly_rising=sum(eligible(r) and monotonic(r) for r in domain_rows),
+            selected=[dict(id=r['id'],rule=rule,delta_err=r['delta_err'],A8_minus_A1=r['A'][8]-r['A'][1]) for r,rule in selected_cases])
+    if not args.smoke:panels.append((audit,'audit21_GT_omits_road'))
+    print('MASK_SELECTION '+json.dumps(selection_summary),flush=True)
     index=[]
     for image_id,selection in panels:
         row=lookup[image_id];name=selection+'_'+image_id.replace('/','_')+'.png'
         render(row,retained[image_id],selection,out/name,audit=selection.startswith('audit21'))
         index.append(dict(filename=name,id=image_id,domain=row['domain'],selection=selection,
-                          **{f'A_K{k}':row['A'][k] for k in STAGES}))
+                          selection_rule=RULE_TEXT[selection],gt_road_fraction=row['gt_road_fraction'],
+                          gt_road_pixels=row['gt_road_pixels'],valid_pixels=row['valid_pixels'],delta_err=row['delta_err'],
+                          **{f'A_K{k}':row['A'][k] for k in STAGES},
+                          **{f'FP_K{k}':row['FP'][k] for k in STAGES},**{f'FN_K{k}':row['FN'][k] for k in STAGES}))
     with (out/'index.csv').open('w',newline='') as f:
         w=csv.DictWriter(f,list(index[0]),lineterminator='\n');w.writeheader();w.writerows(index)
     report=dict(smoke=args.smoke,scored_images=len(scored),panels=len(index),random_ids=sorted(random_ids),
@@ -199,14 +288,16 @@ def main():
                 core_count_checks=core_checks,expected_core_count_checks=8*len(rows),
                 seconds=time.perf_counter()-start,peak_cuda_bytes=peak_bytes,
                 official_metric_path='EC523_STARTER_DIR/metrics.py (image_counts then summarize)',
-                selection='random: default_rng(0), Urban then Rural sorted names; extremes: per-domain image A8-A0, ID tie-break',
+                selection='Random/audit unchanged; selected: GT road/valid >=1%, delta_err extremes and strict A1<A2<A4<A8 max A8-A1; ID tie-break; no fallback',
+                selection_summary=selection_summary,slides_directory=str((ROOT/'runs/figures/slides/masks'/out.name).relative_to(ROOT)),
                 training_note='TVS trained on Train+Val-sel; seed chosen on Val-rep; selected examples are descriptive and optimistic')
     (out/'run.json').write_text(json.dumps(report,indent=2)+'\n')
     (out/'README.md').write_text('# Observed TVS qualitative panels\n\nRGB | GT | TTA y0 | K1 | K2 | K4 | K8 | K8 vs GT.\n'
       'Orange=added, blue=removed, white=retained road relative to K-1 (including K3 and K7). These change colors are not correctness labels.\n'
       'The last panel compares K8 with GT: green=TP; red=FP; magenta=FN. GT-panel ignore regions are dark gray (#606060); retained roads are pure white (#FFFFFF).\n'
-      'Random examples use default_rng(0), four per domain in full mode; extremes are explicitly selected by per-image official A8-A0.\n'
+      'Random examples use default_rng(0), four per domain in full mode; random and audit21 samples are not GT-filtered. Selected cases require GT road/valid >=1%; use per-domain two smallest/two largest delta_err=(FP+FN)8-(FP+FN)0, plus the strict A1<A2<A4<A8 case maximizing A8-A1. Missing candidates are reported without relaxed replacements.\n'
       'Audit21 refers to the e0 reviewer case; panels show the final TVS model. The missing-GT statement is a reviewer judgment.\n'
+      'Slide copies: runs/figures/slides/masks/JOB_FOLDER; row5=RGB/y0/K1/K4/K8-vs-GT, grid2x3=RGB/GT/y0 then K1/K4/K8-vs-GT.\n'
       'Source: configs/val_split_seed0.json; runs/manual_audit/key.csv; A1-i best.pt; TVS_s1 epoch_002.pt; official image_counts/summarize.\n'
       'TVS includes Val-sel training and Val-rep seed selection; these panels are descriptive, not an independent selection result.\n')
     print('FIGURES_MASKS_SMOKE_COMPLETE' if args.smoke else 'FIGURES_MASKS_COMPLETE',flush=True)
