@@ -1,0 +1,73 @@
+#!/bin/bash -l
+#$ -N ec523-report-lb-e6
+#$ -P ec523kb
+#$ -cwd
+#$ -pe omp 8
+#$ -l gpus=1
+#$ -l gpu_c=8.0
+#$ -l gpu_type=L40S
+#$ -l mem_per_core=8G
+#$ -l h_rt=00:30:00
+#$ -j y
+#$ -m ea
+#$ -o runs/logs/
+
+# Full: 2*835*(0.05 encoder + 4*0.012 refiner + 4*0.125 official scoring)
+# = 998.66s. Four metric groups include the reused evaluator's extra y0.
+# 1.4*998.66 + 120s startup = 1518.12s < 30min. Do not divide scoring cost by six again.
+# Smoke: ~150s CPU tests + 60s loading + 8*.598s inference/scoring + 30s spawn;
+# 1.5 margin gives ~367s. Request 15min via the submission command.
+source "${SGE_O_WORKDIR:?Submit from the repository root}/env.sh" || exit 1
+set -euo pipefail
+cd "$SGE_O_WORKDIR"
+export PYTHONPATH="$PWD:$PWD/src"
+export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1
+: "${JOB_ID:?SGE job ID required}"
+case "${ACCEPTANCE_LIMIT_PER_DOMAIN:-0}" in
+    2) MODE=smoke ;;
+    0|all) MODE=full ;;
+    *) echo 'ACCEPTANCE_LIMIT_PER_DOMAIN must be 2 (smoke) or 0/all (full)' >&2; exit 2 ;;
+esac
+RUN_DIR="runs/report_lb_check/e6_s0_lb/${MODE}_${JOB_ID}"
+mkdir -p "$RUN_DIR"
+if [[ -e "$RUN_DIR/exit_status" ]]; then
+    echo 'Refusing to overwrite a previous exit marker' >&2
+    exit 2
+fi
+record_exit() {
+    status=$?
+    trap - EXIT
+    printf '%s\n' "$status" > "$RUN_DIR/exit_status"
+    exit "$status"
+}
+trap record_exit EXIT
+nvidia-smi --query-gpu=name,compute_mode --format=csv
+git rev-parse HEAD
+python - <<'PYINFO'
+import sys
+from importlib.metadata import version
+print('Python:', sys.version.split()[0], flush=True)
+for name in ('torch', 'numpy', 'Pillow', 'transformers'):
+    print(name, version(name), flush=True)
+PYINFO
+sha256sum runs/draft_head/A1-i/best.pt runs/exp/e6_convdraft_s0/best.pt runs/stress/seed523/manifest.json
+if [[ "$MODE" == smoke ]]; then
+    # The test process exits before the sole CUDA inference process starts.
+    CUDA_VISIBLE_DEVICES="" python -m unittest discover tests > "$RUN_DIR/unittest.log" 2>&1 || {
+        tail -100 "$RUN_DIR/unittest.log"
+        exit 1
+    }
+    tail -8 "$RUN_DIR/unittest.log"
+    python -u scripts/report_lb_check_e6.py --limit-per-domain 2 --out-dir "$RUN_DIR"
+else
+    : "${SMOKE_JOB_ID:?Full measurement requires the successful smoke job ID as well as -hold_jid}"
+    [[ "$SMOKE_JOB_ID" =~ ^[0-9]+$ ]] || { echo 'Invalid SMOKE_JOB_ID' >&2; exit 2; }
+    SMOKE_DIR="runs/report_lb_check/e6_s0_lb/smoke_${SMOKE_JOB_ID}"
+    [[ -f "$SMOKE_DIR/exit_status" ]] && [[ "$(cat "$SMOKE_DIR/exit_status")" == 0 ]] || {
+        echo 'Smoke shell exit status is missing or nonzero; hold_jid alone does not mean success' >&2
+        exit 1
+    }
+    python -u scripts/report_lb_check_e6.py --smoke-evidence "$SMOKE_DIR" \
+        --out-dir results/report_checks/e6_s0_lb
+fi
