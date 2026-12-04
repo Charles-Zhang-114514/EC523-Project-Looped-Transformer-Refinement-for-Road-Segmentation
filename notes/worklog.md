@@ -1800,3 +1800,16 @@ qsub -l gpu_type=L40S -v SMOKE=0,FROM_SCORES=runs/figures/masks/full_SOURCE_JOB/
 ```bash
 qsub -l gpu_type=L40S -v SMOKE=0 jobs/figures_masks.qsub
 ```
+
+## 2026-12-03 - Preregister the matched e6 leaderboard-proxy measurement
+
+- Entry gate: clean main at 2e67fbd; created charles/report-lb-check. Read AGENTS.md. Read-only investigation completed before code changes.
+- The wave6 TVS_s1 stress evaluation uses runs/stress/seed523, one generation seed (523), 835 images, with IDs exactly matching Val-rep. The current stress manifest SHA256 is 5a0be892182b5d8c5156967919f2c519912f98d6747c22772299d032a65eb5ec, also archived in results/stress/v2/metrics.json, datasets.stress_523.manifest_sha256. All 12 archived TVS stress metric components match its original evaluation report exactly.
+- Trace: train_refiner_r6.score_command -> train_refiner_r5.score_command -> evaluate_refiner_focus --phase trained -> stress_rows -> evaluate(stress=True). The default focus evaluator computes a D4 draft, so this measurement will reuse its row selection/model loader and the existing evaluate_draft_tta.evaluate(..., tta="none") streaming path instead. Existing evaluation/training code will remain unchanged.
+- The following prediction is copied verbatim from the task before any new qsub or measurement result. No decision rule is added.
+
+- 以往 v2 的扰动只让 K4 下降约 0.0015，所以预测 (a) 的扰动 K4 ≈ 0.540–0.543。
+- 由此 (a) 的 Val-rep LB×100 ≈ 54.1–54.2，(b) − (a) ≈ 1.5–1.7 分。
+- 这是测量，没有判定规则；结果落在预测范围之外也如实报告，不做调整。
+
+- Planned engineering gate G: recompute clean Val-rep Overall A at K1/K2/K4 using the same no-TTA evaluation path as the subsequent stress measurement; compare with results/exp/e6_convdraft_s0/metrics.json within 1e-5. Abort before stress evaluation on failure. A two-images-per-domain smoke checks execution only and does not compare subset scores to full-set reference values. Full scoring requires successful smoke exit evidence. No real-image inference is run on the login node.
