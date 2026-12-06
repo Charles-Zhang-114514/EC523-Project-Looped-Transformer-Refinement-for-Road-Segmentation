@@ -1846,3 +1846,30 @@ qsub -l gpu_type=L40S,h_rt=00:30:00 -hold_jid "$SMOKE_JOB_ID" -v ACCEPTANCE_LIMI
 - All three numerical prediction ranges were met: stress K4 A0.540608 lies in[0.540,0.543]; pipeline(a) LB x10054.173 lies in[54.1,54.2]; the Val-rep difference1.571 lies in[1.5,1.7]. The preregistered measurement-only statement was respected: no decision rule, threshold adjustment or new model selection was introduced.
 - Interpretation caveat: TVS s1's seed was selected on Val-rep, and its training included Val-sel. The observed Val-rep difference may therefore be optimistic and should be reported with that selection/training-data qualification.
 - Verified results/report_checks/e6_s0_lb contains exactly two ordinary files:metrics.json (24480 bytes) and summary.md (1447 bytes). Summary values agree with JSON; grep -rn "zhr114\|/projectnb" returned no matches. No images,masks,probability maps,logs,weights or personal absolute paths are included. Existing scripts/results/checkpoints/caches were not changed; only these two new result files and this worklog addition are committed. No network access,push,job submission or model execution occurred.
+
+## 2026-12-04 - Prepare the paper Figure 4
+
+- Entry gate: clean main at152a8f6 (Merge pull request #32); created charles/report-fig4. Read AGENTS.md. This is a numeric plotting task: no model inference, metric recomputation, dataset-image access, package installation, network access, job submission or push.
+- Added only analysis/figures/plot_fig4.py as a standalone entrypoint. It reads results/figures_data/k_curves.csv through the existing CSV reader, selecting metric=quality, domains=Overall/Urban/Rural, configurations E0 and TVS s1, and exact K=0/1/2/4/8 records. Rejects missing,duplicate,nonfinite points or unequal draft starts; no interpolation or averaging is performed. Source provenance is also documented by the existing runs/figures/README.md:k_curves row.
+- Visible legends are Earlier refiner and Final refiner. Colors reuse the existing k_curves blue #0072B2 and green #009E73. The three panels have domain titles, A y-labels and Refinement steps K x-labels, with 0 (draft) at the shared starting point. No overall title or internal model/seed code is drawn.
+- The operator explicitly authorized wrapping the exact supplied English note while preserving7.0x2.4in and minimum8pt text. The note spans two lines and discloses Train-only versus Train+Val-sel training and Val-rep seed selection optimism. It remains the exact requested text after whitespace normalization. Initial visual inspection prompted increasing only this new figure's left margin to keep the A label fully inside the canvas; the final renderer asserts every visible text bounding box stays within the canvas and every font is at least8pt.
+- Generated runs/figures/fig4.png (2100x720 pixels, nominal300dpi; PNG resolution metadata299.9994dpi) and fig4.svg (504x172.8pt). Minimum visible font8pt; domain titles10pt, axis labels9pt, legend8.5pt. Visually inspected the corrected figure. SVG text checks verify all three draft ticks, public legend labels, full requested note and absence of E0/TVS/CD/A1-i/s0/s1.
+- Before/after exact SHA256,size and nanosecond-mtime snapshots confirm analysis/figures/plot.py, the input CSV, runs/figures/README.md and all12 existing root numeric PNG/SVG files are unchanged. In particular k_curves.png/svg were not overwritten or touched. Other figure drawing code is byte-identical because it was not edited.
+- Figure generation printed the following values directly from the CSV (A, four decimal places):
+
+| Refiner | Domain | K0 | K1 | K2 | K4 | K8 |
+|---|---|---:|---:|---:|---:|---:|
+| Earlier refiner | Overall | 0.5438 | 0.5455 | 0.5469 | 0.5478 | 0.5452 |
+| Earlier refiner | Urban | 0.5703 | 0.5738 | 0.5768 | 0.5806 | 0.5829 |
+| Earlier refiner | Rural | 0.4921 | 0.4912 | 0.4900 | 0.4866 | 0.4776 |
+| Final refiner | Overall | 0.5438 | 0.5535 | 0.5559 | 0.5600 | 0.5651 |
+| Final refiner | Urban | 0.5703 | 0.5714 | 0.5744 | 0.5807 | 0.5906 |
+| Final refiner | Rural | 0.4921 | 0.5168 | 0.5187 | 0.5198 | 0.5182 |
+
+- All11 specified rounded-reference comparisons pass (10 Overall points plus Final Urban K8); maximum absolute difference=4.04109375495e-05, below5e-5. Draft values are identical between the two curves within each domain. No value was adjusted to match a reference.
+- One full-suite attempt used single-thread environment variables and a170s timeout cap, redirecting output to ignored runs/figures/fig4_unittest.log. The command ended with status143 and no unittest completion summary. Its short partial log shows no failure trace, but the termination cause is unconfirmed and the full suite is NOT claimed passed. It was not rerun. Used the task's explicitly allowed fallback: python -m unittest tests.test_figures_masks,13 tests passed in0.047s. New renderer font/canvas checks and final PNG/SVG/data-preservation checks also pass; git diff --check passes.
+- Only the new plotting script and this worklog addition are submitted. Generated images and the test log remain ignored under runs/. No results file, old image, checkpoint, existing script, job file or test file is changed.
+
+```bash
+python analysis/figures/plot_fig4.py
+```
